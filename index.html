@@ -58,20 +58,34 @@ function safeLoad(key) {
   } catch (e) { return {}; }
 }
 
+// അദൃശ്യ ക്യാരക്ടറുകൾ (ZWJ/ZWNJ) ഒഴിവാക്കി വൃത്തിയാക്കാൻ
+const cleanKey = s => String(s || "").normalize("NFC").replace(/[\u200B-\u200D\uFEFF]/g, "").trim();
+
 let words = {}, letters = {}, IV, BC, VS, SC;
 function applyData(d) {
   d = d && typeof d === "object" && !Array.isArray(d) ? d : {};
-  words = d.words || {};
-  letters = d.letters || {};
+  const rawWords = d.words || {};
+  const rawLetters = d.letters || {};
+  words = {};
+  letters = {};
+  for (const k in rawWords) {
+    const ck = cleanKey(k);
+    if (ck) words[ck] = String(rawWords[k] || "").trim();
+  }
+  for (const k in rawLetters) {
+    const ck = cleanKey(k);
+    if (ck) letters[ck] = String(rawLetters[k] || "").trim();
+  }
   rebuild();
 }
 function rebuild() {
   IV = { ...initialVowels }; VS = { ...vowelSigns }; BC = { ...baseConsonants };
   const all = { ...safeLoad(LETTER_KEY), ...letters };
   for (const k in all) {
-    if (k in initialVowels) IV[k] = all[k];
-    else if (k in vowelSigns) VS[k] = all[k];
-    else BC[k] = all[k];
+    const ck = cleanKey(k);
+    if (ck in initialVowels) IV[ck] = all[k];
+    else if (ck in vowelSigns) VS[ck] = all[k];
+    else BC[ck] = all[k];
   }
   SC = Object.keys(BC).sort((a, b) => Array.from(b).length - Array.from(a).length);
 }
@@ -146,11 +160,27 @@ function convertLogic(text) {
 
 function convertWithDict(input) {
   if (!input) return "";
-  input = String(input).normalize("NFC");
-  if (Object.prototype.hasOwnProperty.call(words, input)) return words[input];
-  return input.split(/(\s+)/).map(tok => {
-    if (!tok.trim()) return tok;
-    return Object.prototype.hasOwnProperty.call(words, tok) ? words[tok] : convertLogic(tok);
+  const normInput = String(input).normalize("NFC");
+  const fullClean = cleanKey(normInput);
+  if (fullClean && Object.prototype.hasOwnProperty.call(words, fullClean)) {
+    return words[fullClean];
+  }
+
+  return normInput.split(/(\s+)/).map(tok => {
+    if (!tok || !tok.trim()) return tok;
+    const pureToken = cleanKey(tok);
+    if (Object.prototype.hasOwnProperty.call(words, pureToken)) {
+      return words[pureToken];
+    }
+    // വാക്കിന്റെ അറ്റത്ത് കോമ, ഫുൾസ്റ്റോപ്പ് തുടങ്ങിയ ചിഹ്നങ്ങൾ ഉണ്ടെങ്കിൽ വേർതിരിച്ച് പരിശോധിക്കുന്നു
+    const m = tok.match(/^([^\p{L}\p{M}\p{N}]*)([\p{L}\p{M}\p{N}]+?)([^\p{L}\p{M}\p{N}]*)$/u);
+    if (m) {
+      const prefix = m[1], core = cleanKey(m[2]), suffix = m[3];
+      if (Object.prototype.hasOwnProperty.call(words, core)) {
+        return convertLogic(prefix) + words[core] + convertLogic(suffix);
+      }
+    }
+    return convertLogic(tok);
   }).join("");
 }
 
@@ -171,7 +201,7 @@ async function copyText() {
 }
 
 async function submitCorrection() {
-  const mal = $("suggestMal").value.normalize("NFC").trim();
+  const mal = cleanKey($("suggestMal").value);
   const arb = $("suggestArb").value.trim();
   if (!mal || !arb) { toast("രണ്ട് കോളങ്ങളും പൂരിപ്പിക്കുക!"); return; }
   const kind = document.querySelector('input[name="kind"]:checked').value;

@@ -23,7 +23,7 @@
   </div>
 
   <div class="correction-box">
-    <label style="margin-top:0">ഏതെങ്കിലും വാക്ക് തെറ്റാണെങ്കിൽ ഇവിടെ തിരുത്തി നൽകുക:</label>
+    <label style="margin-top:0">ഏതെങ്കിലും വാക്ക് / അക്ഷരം തെറ്റാണെങ്കിൽ ഇവിടെ തിരുത്തുക (അപ്പോൾ തന്നെ അപ്ഡേറ്റ് ആകും):</label>
     <div style="display:flex;gap:18px;margin-top:10px;font-size:14px">
       <label style="margin:0;font-weight:normal"><input type="radio" name="kind" value="വാക്ക്" checked> വാക്ക്</label>
       <label style="margin:0;font-weight:normal"><input type="radio" name="kind" value="അക്ഷരം"> അക്ഷരം</label>
@@ -32,7 +32,9 @@
     <input type="text" id="suggestMal" placeholder="ഉദാ: ഭക്ഷണം">
     <label for="suggestArb" style="font-size:12px;font-weight:normal">ശരിയായ അറബി മലയാളം രൂപം:</label>
     <input type="text" id="suggestArb" class="arabic-output" style="font-size:18px" placeholder="ശരിയായ രൂപം എഴുതുക">
-    <div class="btn-group"><button class="btn btn-whatsapp" id="waBtn">💬 വാട്സാപ്പിലേക്ക് അയക്കുക</button></div>
+    <div class="btn-group">
+      <button class="btn btn-main" id="submitBtn">⚡ ഉടൻ അപ്ഡേറ്റ് ചെയ്യുക</button>
+    </div>
   </div>
 
   <div class="creator-footer">Created by: <b>Salmanul Faris Zaini Mannarkkad</b><br>Phone/WhatsApp: <b>9895993822</b></div>
@@ -41,11 +43,13 @@
 
 <script>
 "use strict";
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx0Oewq4LVUDt25Qn6WFvQyeL78jQ9bcR_b2VyYHWsZpCSPZ30-5Qc_gILgws88GIcj2Q/exec";
+
 const $ = id => document.getElementById(id);
 const CACHE_KEY = "arbi_remote_cache", LETTER_KEY = "my_arbi_letters";
 function toast(m) {
   const t = $("toast"); t.textContent = m; t.classList.add("show");
-  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2200);
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2600);
 }
 function safeLoad(key) {
   try {
@@ -54,13 +58,11 @@ function safeLoad(key) {
   } catch (e) { return {}; }
 }
 
-/* ഡാറ്റ: സൈറ്റിലെ data.json -> {"words":{...},"letters":{...}} (പഴയ ഫോർമാറ്റും ശരി). ഓഫ്‌ലൈനിൽ കാഷെ. */
 let words = {}, letters = {}, IV, BC, VS, SC;
 function applyData(d) {
   d = d && typeof d === "object" && !Array.isArray(d) ? d : {};
-  const isNew = d.words || d.letters;
-  words = isNew ? (d.words || {}) : d;
-  letters = isNew ? (d.letters || {}) : {};
+  words = d.words || {};
+  letters = d.letters || {};
   rebuild();
 }
 function rebuild() {
@@ -73,14 +75,17 @@ function rebuild() {
   }
   SC = Object.keys(BC).sort((a, b) => Array.from(b).length - Array.from(a).length);
 }
-async function loadWords() {
+
+async function loadWords(forceRender = true) {
+  if (!SCRIPT_URL || SCRIPT_URL.includes("YOUR_GOOGLE")) return;
   try {
-    const res = await fetch("data.json?t=" + Date.now(), { cache: "no-store" });
+    const res = await fetch(SCRIPT_URL + "?t=" + Date.now(), { cache: "no-store" });
     if (!res.ok) return;
     const d = await res.json();
     try { localStorage.setItem(CACHE_KEY, JSON.stringify(d)); } catch (e) {}
-    applyData(d); render();
-  } catch (e) { /* ഓഫ്‌ലൈൻ: കാഷെ ഉപയോഗിക്കും */ }
+    applyData(d);
+    if (forceRender) render();
+  } catch (e) { /* ഓഫ്‌ലൈൻ ആണെങ്കിൽ കാഷെ ഉപയോഗിക്കും */ }
 }
 
 const initialVowels = { "അ":"اَ", "ആ":"آ", "ഇ":"اِ", "ഈ":"اِی", "ഉ":"اُ", "ഊ":"اُو", "ഋ":"ِرُ", "എ":"ا٘", "ഏ":"ا٘ي", "ഐ":"اَیْ", "ഒ":"اٗ", "ഓ":"اٗو", "ഔ":"اَوْ" };
@@ -165,20 +170,49 @@ async function copyText() {
   toast("കോപ്പി ചെയ്തു!");
 }
 
-function sendToWhatsApp() {
+async function submitCorrection() {
   const mal = $("suggestMal").value.normalize("NFC").trim();
   const arb = $("suggestArb").value.trim();
-  if (!mal || !arb) { toast("വിവരങ്ങൾ നൽകുക!"); return; }
+  if (!mal || !arb) { toast("രണ്ട് കോളങ്ങളും പൂരിപ്പിക്കുക!"); return; }
   const kind = document.querySelector('input[name="kind"]:checked').value;
-  window.open(`https://wa.me/919895993822?text=${encodeURIComponent(`തിരുത്തൽ\nതരം: ${kind}\nവാക്ക്: ${mal}\nരൂപം: ${arb}`)}`, "_blank");
+
+  if (kind === "വാക്ക്") words[mal] = arb;
+  else { letters[mal] = arb; rebuild(); }
+  try { localStorage.setItem(CACHE_KEY, JSON.stringify({ words, letters })); } catch (e) {}
+  render();
+
+  const btn = $("submitBtn");
+  btn.disabled = true;
+  btn.textContent = "⏳ അപ്ഡേറ്റ് ചെയ്യുന്നു...";
+
+  try {
+    await fetch(SCRIPT_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ kind, mal, arb })
+    });
+
+    setTimeout(() => loadWords(true), 1500);
+
+    $("suggestMal").value = "";
+    $("suggestArb").value = "";
+    toast("⚡ ഉടൻ അപ്ഡേറ്റ് ചെയ്തു!");
+  } catch (e) {
+    toast("⚠️ ഷീറ്റിലേക്ക് അയക്കാനായില്ല; ഈ ഫോണിൽ തൽക്കാലം മാറ്റിയിട്ടുണ്ട്.");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "⚡ ഉടൻ അപ്ഡേറ്റ് ചെയ്യുക";
+  }
 }
 
 $("malayalamInput").addEventListener("input", render);
 $("copyBtn").addEventListener("click", copyText);
 $("clearBtn").addEventListener("click", () => { $("malayalamInput").value = ""; $("arabicOutput").value = ""; });
-$("waBtn").addEventListener("click", sendToWhatsApp);
+$("submitBtn").addEventListener("click", submitCorrection);
+
 applyData(safeLoad(CACHE_KEY));
-loadWords();
+loadWords(true);
 </script>
 </body>
 </html>

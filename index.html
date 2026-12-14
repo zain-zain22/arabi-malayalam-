@@ -9,32 +9,18 @@
 <body>
 <div class="container">
   <h2>🔄 അറബി മലയാളം കൺവെർട്ടർ</h2>
-  <p class="subtitle">ടൈപ്പ് ചെയ്യുമ്പോൾ തത്സമയം അറബി മലയാളത്തിലേക്ക് മാറും</p>
+  <p class="subtitle">ടൈപ്പ് ചെയ്യുക, തെറ്റുണ്ടെങ്കിൽ താഴെ തിരുത്തി അപ്ഡേറ്റ് ചെയ്യുക</p>
 
-  <label for="malayalamInput">മലയാളത്തിൽ ടൈപ്പ് ചെയ്യുക:</label>
-  <textarea id="malayalamInput" placeholder="മുഖം, ഭക്ഷണം, ഹലോ..."></textarea>
+  <label for="malayalamInput">മലയാളം (ഇൻപുട്ട്):</label>
+  <textarea id="malayalamInput" placeholder="മുഖം, ഭക്ഷണം, ഹലോ... അല്ലെങ്കിൽ ഒരു പാരഗ്രാഫ് എഴുതുക"></textarea>
 
-  <label for="arabicOutput">അറബി മലയാളം രൂപം:</label>
-  <textarea id="arabicOutput" class="arabic-output" readonly placeholder="അറബി മലയാളം ഇവിടെ കാണാം..."></textarea>
+  <label for="arabicOutput">അറബി മലയാളം (ഔട്ട്പുട്ട് — തെറ്റുണ്ടെങ്കിൽ ഇവിടെ നേരിട്ട് തിരുത്താം):</label>
+  <textarea id="arabicOutput" class="arabic-output" placeholder="അറബി മലയാളം ഇവിടെ കാണാം..."></textarea>
 
   <div class="btn-group">
+    <button class="btn btn-main" id="updateSheetBtn">⚡ ഷീറ്റിലേക്ക് അപ്ഡേറ്റ് ചെയ്യുക</button>
     <button class="btn btn-main" id="copyBtn">📋 കോപ്പി ചെയ്യുക</button>
     <button class="btn btn-red" id="clearBtn">🗑️ മായ്ക്കുക</button>
-  </div>
-
-  <div class="correction-box">
-    <label style="margin-top:0">ഏതെങ്കിലും വാക്ക് / അക്ഷരം തെറ്റാണെങ്കിൽ ഇവിടെ തിരുത്തുക (അപ്പോൾ തന്നെ അപ്ഡേറ്റ് ആകും):</label>
-    <div style="display:flex;gap:18px;margin-top:10px;font-size:14px">
-      <label style="margin:0;font-weight:normal"><input type="radio" name="kind" value="വാക്ക്" checked> വാക്ക്</label>
-      <label style="margin:0;font-weight:normal"><input type="radio" name="kind" value="അക്ഷരം"> അക്ഷരം</label>
-    </div>
-    <label for="suggestMal" style="font-size:12px;font-weight:normal">മലയാളം വാക്ക് / അക്ഷരം:</label>
-    <input type="text" id="suggestMal" placeholder="ഉദാ: ഭക്ഷണം">
-    <label for="suggestArb" style="font-size:12px;font-weight:normal">ശരിയായ അറബി മലയാളം രൂപം:</label>
-    <input type="text" id="suggestArb" class="arabic-output" style="font-size:18px" placeholder="ശരിയായ രൂപം എഴുതുക">
-    <div class="btn-group">
-      <button class="btn btn-main" id="submitBtn">⚡ ഉടൻ അപ്ഡേറ്റ് ചെയ്യുക</button>
-    </div>
   </div>
 
   <div class="creator-footer">Created by: <b>Salmanul Faris Zaini Mannarkkad</b><br>Phone/WhatsApp: <b>9895993822</b></div>
@@ -47,6 +33,8 @@ const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx0Oewq4LVUDt25Qn6WF
 
 const $ = id => document.getElementById(id);
 const CACHE_KEY = "arbi_remote_cache", LETTER_KEY = "my_arbi_letters";
+let manualEdit = false;
+
 function toast(m) {
   const t = $("toast"); t.textContent = m; t.classList.add("show");
   clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2600);
@@ -58,7 +46,6 @@ function safeLoad(key) {
   } catch (e) { return {}; }
 }
 
-// അദൃശ്യ ക്യാരക്ടറുകൾ (ZWJ/ZWNJ) ഒഴിവാക്കി വൃത്തിയാക്കാൻ
 const cleanKey = s => String(s || "").normalize("NFC").replace(/[\u200B-\u200D\uFEFF]/g, "").trim();
 
 let words = {}, letters = {}, IV, BC, VS, SC;
@@ -98,7 +85,7 @@ async function loadWords(forceRender = true) {
     const d = await res.json();
     try { localStorage.setItem(CACHE_KEY, JSON.stringify(d)); } catch (e) {}
     applyData(d);
-    if (forceRender) render();
+    if (forceRender && !manualEdit) render();
   } catch (e) { /* ഓഫ്‌ലൈൻ ആണെങ്കിൽ കാഷെ ഉപയോഗിക്കും */ }
 }
 
@@ -161,30 +148,36 @@ function convertLogic(text) {
 function convertWithDict(input) {
   if (!input) return "";
   const normInput = String(input).normalize("NFC");
-  const fullClean = cleanKey(normInput);
-  if (fullClean && Object.prototype.hasOwnProperty.call(words, fullClean)) {
-    return words[fullClean];
+
+  const wholeClean = cleanKey(normInput);
+  if (wholeClean && Object.prototype.hasOwnProperty.call(words, wholeClean)) {
+    return words[wholeClean];
   }
 
   return normInput.split(/(\s+)/).map(tok => {
-    if (!tok || !tok.trim()) return tok;
+    if (!tok || /^\s+$/.test(tok)) return tok;
+
     const pureToken = cleanKey(tok);
-    if (Object.prototype.hasOwnProperty.call(words, pureToken)) {
+    if (pureToken && Object.prototype.hasOwnProperty.call(words, pureToken)) {
       return words[pureToken];
     }
-    // വാക്കിന്റെ അറ്റത്ത് കോമ, ഫുൾസ്റ്റോപ്പ് തുടങ്ങിയ ചിഹ്നങ്ങൾ ഉണ്ടെങ്കിൽ വേർതിരിച്ച് പരിശോധിക്കുന്നു
-    const m = tok.match(/^([^\p{L}\p{M}\p{N}]*)([\p{L}\p{M}\p{N}]+?)([^\p{L}\p{M}\p{N}]*)$/u);
+
+    const m = tok.match(/^([^\p{L}\p{M}\p{N}]*)([\p{L}\p{M}\p{N}]+)([^\p{L}\p{M}\p{N}]*)$/u);
     if (m) {
       const prefix = m[1], core = cleanKey(m[2]), suffix = m[3];
-      if (Object.prototype.hasOwnProperty.call(words, core)) {
+      if (core && Object.prototype.hasOwnProperty.call(words, core)) {
         return convertLogic(prefix) + words[core] + convertLogic(suffix);
       }
     }
+
     return convertLogic(tok);
   }).join("");
 }
 
-function render() { $("arabicOutput").value = convertWithDict($("malayalamInput").value); }
+function render() {
+  $("arabicOutput").value = convertWithDict($("malayalamInput").value);
+  manualEdit = false;
+}
 
 async function copyText() {
   const out = $("arabicOutput");
@@ -194,24 +187,43 @@ async function copyText() {
   } catch (e) {
     out.removeAttribute("readonly"); out.select(); out.setSelectionRange(0, 99999);
     const ok = document.execCommand("copy");
-    out.setAttribute("readonly", ""); out.blur();
     if (!ok) { toast("കോപ്പി പരാജയപ്പെട്ടു"); return; }
   }
   toast("കോപ്പി ചെയ്തു!");
 }
 
-async function submitCorrection() {
-  const mal = cleanKey($("suggestMal").value);
-  const arb = $("suggestArb").value.trim();
-  if (!mal || !arb) { toast("രണ്ട് കോളങ്ങളും പൂരിപ്പിക്കുക!"); return; }
-  const kind = document.querySelector('input[name="kind"]:checked').value;
+async function updateSheetFromBoxes() {
+  const malText = $("malayalamInput").value.normalize("NFC").trim();
+  const arbText = $("arabicOutput").value.trim();
 
-  if (kind === "വാക്ക്") words[mal] = arb;
-  else { letters[mal] = arb; rebuild(); }
-  try { localStorage.setItem(CACHE_KEY, JSON.stringify({ words, letters })); } catch (e) {}
-  render();
+  if (!malText || !arbText) {
+    toast("ഇൻപുട്ടും ഔട്ട്പുട്ടും പൂരിപ്പിക്കുക!");
+    return;
+  }
 
-  const btn = $("submitBtn");
+  const malWords = malText.split(/\s+/).map(cleanKey).filter(Boolean);
+  const arbWords = arbText.split(/\s+/).map(s => s.trim()).filter(Boolean);
+
+  const items = [];
+  const isEqualCount = malWords.length > 0 && malWords.length === arbWords.length;
+
+  if (isEqualCount) {
+    for (let i = 0; i < malWords.length; i++) {
+      items.push({ mal: malWords[i], arb: arbWords[i] });
+      words[malWords[i]] = arbWords[i];
+    }
+  } else {
+    const fullMal = cleanKey(malText);
+    const fullArb = arbText.trim();
+    items.push({ mal: fullMal, arb: fullArb });
+    words[fullMal] = fullArb;
+  }
+
+  try {
+    localStorage.setItem(CACHE_KEY, JSON.stringify({ words, letters }));
+  } catch (e) {}
+
+  const btn = $("updateSheetBtn");
   btn.disabled = true;
   btn.textContent = "⏳ അപ്ഡേറ്റ് ചെയ്യുന്നു...";
 
@@ -220,26 +232,29 @@ async function submitCorrection() {
       method: "POST",
       mode: "no-cors",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ kind, mal, arb })
+      body: JSON.stringify({ kind: "വാക്ക്", items })
     });
 
+    manualEdit = false;
     setTimeout(() => loadWords(true), 1500);
-
-    $("suggestMal").value = "";
-    $("suggestArb").value = "";
-    toast("⚡ ഉടൻ അപ്ഡേറ്റ് ചെയ്തു!");
+    toast(isEqualCount ? `⚡ ${items.length} വാക്കുകൾ അപ്ഡേറ്റ് ചെയ്തു!` : "⚡ വാചകം അപ്ഡേറ്റ് ചെയ്തു!");
   } catch (e) {
-    toast("⚠️ ഷീറ്റിലേക്ക് അയക്കാനായില്ല; ഈ ഫോണിൽ തൽക്കാലം മാറ്റിയിട്ടുണ്ട്.");
+    toast("⚠️ ഷീറ്റിലേക്ക് അയക്കാനായില്ല; ഈ ഉപകരണത്തിൽ തൽക്കാലം മാറ്റിയിട്ടുണ്ട്.");
   } finally {
     btn.disabled = false;
-    btn.textContent = "⚡ ഉടൻ അപ്ഡേറ്റ് ചെയ്യുക";
+    btn.textContent = "⚡ ഷീറ്റിലേക്ക് അപ്ഡേറ്റ് ചെയ്യുക";
   }
 }
 
 $("malayalamInput").addEventListener("input", render);
+$("arabicOutput").addEventListener("input", () => { manualEdit = true; });
+$("updateSheetBtn").addEventListener("click", updateSheetFromBoxes);
 $("copyBtn").addEventListener("click", copyText);
-$("clearBtn").addEventListener("click", () => { $("malayalamInput").value = ""; $("arabicOutput").value = ""; });
-$("submitBtn").addEventListener("click", submitCorrection);
+$("clearBtn").addEventListener("click", () => {
+  manualEdit = false;
+  $("malayalamInput").value = "";
+  $("arabicOutput").value = "";
+});
 
 applyData(safeLoad(CACHE_KEY));
 loadWords(true);

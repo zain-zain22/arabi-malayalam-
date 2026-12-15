@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>അറബി മലയാളം ചോദ്യപേപ്പർ ജനറേറ്റർ</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: "Noto Sans Malayalam", "Traditional Arabic", "Scheherazade New", Arial, sans-serif;
+    background: #f2f4f7;
+    color: #111;
+  }
+
+  /* കൺട്രോൾ പാനൽ (പ്രിന്റിൽ മറയും) */
+  .editor-panel {
+    max-width: 900px;
+    margin: 14px auto;
+    background: #fff;
+    padding: 16px;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+  }
+  .editor-panel h2 {
+    margin: 0 0 6px;
+    font-size: 18px;
+    color: #1a365d;
+  }
+  .hint-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 10px;
+    font-size: 12.5px;
+    line-height: 1.55;
+    margin-bottom: 10px;
+    color: #334155;
+  }
+  .hint-box code {
+    background: #e2e8f0;
+    padding: 1px 4px;
+    border-radius: 3px;
+    font-family: monospace;
+  }
+  textarea#rawInput {
+    width: 100%;
+    height: 250px;
+    padding: 10px;
+    font-size: 14px;
+    line-height: 1.6;
+    border: 1px solid #94a3b8;
+    border-radius: 6px;
+    font-family: inherit;
+    resize: vertical;
+  }
+  .btn-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .btn {
+    border: none;
+    padding: 9px 14px;
+    border-radius: 6px;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .btn-primary { background: #1e40af; color: #fff; }
+  .btn-green { background: #15803d; color: #fff; }
+  .btn-dark { background: #111827; color: #fff; }
+  .btn-gray { background: #e2e8f0; color: #1e293b; }
+  .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+  .dict-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed #cbd5e1;
+    align-items: center;
+  }
+  .dict-bar input {
+    flex: 1;
+    min-width: 140px;
+    padding: 7px 9px;
+    border: 1px solid #94a3b8;
+    border-radius: 5px;
+    font-size: 13.5px;
+  }
+  .dict-bar input.arb-in {
+    direction: rtl;
+    font-size: 16px;
+  }
+
+  /* A4 ചോദ്യപേപ്പർ പ്രിവ്യൂ (ബോർഡർ ലൈൻ + ചോദ്യങ്ങൾ കൂടുമ്പോൾ പേജുകൾ തനിയെ കൂടും) */
+  .paper-wrapper {
+    width: 100%;
+    max-width: 210mm;
+    margin: 14px auto 30px;
+    background: #fff;
+    padding: 10mm 12mm;
+    border: 1px solid #ccc;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+  }
+  .paper-sheet {
+    width: 100%;
+    direction: rtl;
+    text-align: right;
+    color: #000;
+    font-size: 17px;
+    line-height: 2;
+    border: 1.5px solid #000;
+    padding: 12px 14px;
+  }
+
+  /* ഹെഡർ ബോക്സ് */
+  .qp-header-box {
+    width: 100%;
+    border: 1.5px solid #000;
+    padding: 10px 12px;
+    margin-bottom: 16px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .qp-top-title {
+    text-align: center;
+    font-size: 17.5px;
+    font-weight: bold;
+    border-bottom: 1px solid #000;
+    padding-bottom: 6px;
+    margin-bottom: 8px;
+  }
+  .qp-place-gap {
+    margin: 0 10px;
+  }
+  .qp-meta-grid {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    font-size: 15px;
+    font-weight: bold;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #000;
+  }
+  .qp-meta-col {
+    flex: 1;
+  }
+  .qp-meta-col.center {
+    text-align: center;
+  }
+  .qp-meta-col.left {
+    text-align: left;
+  }
+  .qp-class-circle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 34px;
+    height: 34px;
+    padding: 0 8px;
+    border: 1.8px solid #000;
+    border-radius: 999px;
+    font-size: 16px;
+    font-weight: bold;
+    line-height: 1;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .qp-student-box {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    font-size: 15.5px;
+    font-weight: bold;
+    padding-top: 8px;
+  }
+  .qp-name-box {
+    flex: 2;
+    border: 1px solid #000;
+    padding: 6px 10px;
+    min-height: 32px;
+  }
+  .qp-roll-box {
+    flex: 1;
+    border: 1px solid #000;
+    padding: 6px 10px;
+    min-height: 32px;
+  }
+
+  /* വിഭാഗം & ചോദ്യങ്ങൾ */
+  .qp-section {
+    margin-top: 18px;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: bold;
+    font-size: 16.5px;
+    border-bottom: 1px solid #000;
+    padding-bottom: 4px;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  .qp-mark-tag {
+    direction: ltr;
+    font-size: 14.5px;
+    font-weight: bold;
+  }
+  .qp-q-block {
+    margin: 10px 0 14px;
+    padding-right: 4px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .qp-q {
+    margin: 2px 0;
+  }
+  .qp-q-num {
+    font-weight: bold;
+    margin-left: 6px;
+  }
+
+  /* കുട്ടികൾക്ക് ഉത്തരം എഴുതാനുള്ള ഡോട്ടഡ് ലൈനുകൾ */
+  .ans-dots-wrap {
+    margin-top: 8px;
+    margin-right: 22px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .ans-dot-line {
+    border-bottom: 1.4px dotted #000;
+    height: 24px;
+    width: 100%;
+  }
+  .ans-dots-wrap.long-mode .ans-dot-line {
+    height: 34px;
+  }
+  .ans-dots-wrap.long-mode .ans-dot-line + .ans-dot-line {
+    margin-top: 6px;
+  }
+
+  .qp-opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 22px;
+    margin: 6px 24px 12px 0;
+    font-size: 16px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .qp-opt-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .chk-box {
+    display: inline-block;
+    width: 17px;
+    height: 17px;
+    border: 1.6px solid #000;
+    flex-shrink: 0;
+  }
+
+  /* ചേരുംപടി ബ്ലോക്ക്: വലത് ചോദ്യം | നടുവിൽ ആൽഫബെറ്റ് എഴുതാനുള്ള ബോക്സ് | ഇടത് ആൽഫബെറ്റ് ഉത്തരം */
+  .match-block {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .match-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 8px;
+    margin: 6px 0 12px;
+  }
+  .match-table tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .match-table td {
+    padding: 4px 8px;
+    vertical-align: middle;
+  }
+  .match-right { width: 46%; }
+  .match-mid { width: 10%; text-align: center; }
+  .match-left { width: 44%; direction: ltr; text-align: left; }
+  .ans-letter-box {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 26px;
+    border: 1.6px solid #000;
+    border-radius: 3px;
+    font-size: 13px;
+    font-weight: bold;
+    background: #fff;
+  }
+  .match-alpha {
+    font-weight: bold;
+    margin-right: 6px;
+    font-family: Arial, sans-serif;
+  }
+
+  .qp-end-note {
+    margin-top: 22px;
+    text-align: center;
+    font-size: 14px;
+    font-weight: bold;
+    color: #222;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .qp-creator-footer {
+    margin-top: 18px;
+    padding-top: 8px;
+    border-top: 1px solid #000;
+    text-align: center;
+    font-size: 12px;
+    color: #222;
+    direction: ltr;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  #toast {
+    position: fixed;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #111;
+    color: #fff;
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-size: 13.5px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s;
+    z-index: 999;
+  }
+  #toast.show { opacity: 1; }
+
+  @media print {
+    html, body {
+      width: 100%;
+      margin: 0 !important;
+      padding: 0 !important;
+      background: #fff !important;
+    }
+    .no-print { display: none !important; }
+    .paper-wrapper {
+      margin: 0 auto !important;
+      padding: 0 !important;
+      border: none !important;
+      box-shadow: none !important;
+      max-width: 100% !important;
+      width: 100% !important;
+    }
+    .paper-sheet {
+      width: 100% !important;
+      border: 1.5px solid #000 !important;
+      padding: 12px 14px !important;
+    }
+    .qp-creator-footer {
+      display: none !important;
+    }
+    @page {
+      size: A4 portrait;
+      margin: 10mm 12mm 16mm 12mm;
+      @bottom-center {
+        content: "Created by: Salmanul faris zaini mannarkkad | 9895993822";
+        font-size: 10pt;
+        color: #111;
+      }
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="editor-panel no-print">
+  <h2>📄 അറബി മലയാളം ചോദ്യപേപ്പർ ജനറേറ്റർ</h2>
+  <div class="hint-box">
+    <b>ചോദ്യങ്ങൾ നൽകേണ്ട ഫോർമാറ്റ്:</b><br>
+    • ഹെഡർ: <code>TITLE:</code>, <code>PLACE:</code>, <code>CLASS:</code>, <code>SUBJECT:</code>, <code>TIME:</code>, <code>MARKS:</code> (ഡിഫോൾട്ട് 100 — <code>1</code>, <code>1.5</code>, <code>2</code> മാർക്കുകളോടെ കൃത്യം 100 തികയ്ക്കും), <code>YEAR:</code><br>
+    • വിഭാഗം: <code>SECTION: I. ശരിയുത്തരം തിരഞ്ഞെടുക്കുക :-</code><br>
+    • MCQ ചോദ്യം: <code>Q: ചോദ്യം</code> തുടർന്ന് അടുത്ത വരിയിൽ <code>OPT: ഓപ്ഷൻ 1 | ഓപ്ഷൻ 2 | ഓപ്ഷൻ 3</code><br>
+    • ചേരുംപടി: <code>MATCH: ചോദ്യം | ഉത്തരം</code> (ഇടത് ഉത്തരങ്ങൾക്ക് <code>A, B, C...</code> ആൽഫബെറ്റ് തനിയെ വരും; കുട്ടികൾ ബോക്സിൽ ആൽഫബെറ്റ് എഴുതിയാൽ മതി)<br>
+    • പൂരിപ്പിക്കുക: <code>FILL: വിട്ടഭാഗം ............</code><br>
+    • നാലാം വിഭാഗം (1 ഡോട്ടഡ് ലൈൻ): <code>SHORT: ചോദ്യം</code> അല്ലെങ്കിൽ സെക്ഷൻ IV-ൽ <code>Q: ചോദ്യം</code><br>
+    • അഞ്ചാം വിഭാഗം (2 ഡോട്ടഡ് ലൈൻ): <code>LONG: ചോദ്യം</code> അല്ലെങ്കിൽ സെക്ഷൻ V-ൽ <code>Q: ചോദ്യം</code><br>
+    <i>(ചോദ്യങ്ങൾ കൂടുമ്പോൾ പേജുകൾ തനിയെ കൂടും; പ്രിവ്യൂവിലെ ടെക്സ്റ്റിൽ നേരിട്ട് ക്ലിക്ക് ചെയ്തും എഡിറ്റ് ചെയ്യാം!)</i>
+  </div>
+
+  <textarea id="rawInput"></textarea>
+
+  <div class="btn-bar">
+    <button class="btn btn-primary" id="generateBtn">🔄 ചോദ്യപേപ്പർ തയ്യാറാക്കുക</button>
+    <button class="btn btn-dark" onclick="window.print()">🖨️ പ്രിന്റ് / PDF സേവ് ചെയ്യുക</button>
+    <button class="btn btn-gray" id="syncBtn">☁️ ഷീറ്റിൽ നിന്ന് പുതിയ വാക്കുകൾ എടുക്കുക</button>
+  </div>
+
+  <div class="dict-bar">
+    <input type="text" id="fixMal" placeholder="മലയാളം വാക്ക്">
+    <input type="text" id="fixArb" class="arb-in" placeholder="ശരിയായ അറബി മലയാളം">
+    <button class="btn btn-green" id="saveWordBtn">⚡ ഷീറ്റിലേക്ക് അപ്ഡേറ്റ്</button>
+  </div>
+</div>
+
+<div class="paper-wrapper">
+  <div class="paper-sheet" id="paperOutput" contenteditable="true"></div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+"use strict";
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx0Oewq4LVUDt25Qn6WFvQyeL78jQ9bcR_b2VyYHWsZpCSPZ30-5Qc_gILgws88GIcj2Q/exec";
+const CACHE_KEY = "arbi_remote_cache";
+const LETTER_KEY = "my_arbi_letters";
+const $ = id => document.getElementById(id);
+
+function toast(m) {
+  const t = $("toast");
+  t.textContent = m;
+  t.classList.add("show");
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => t.classList.remove("show"), 2600);
+}
+
+function safeLoad(key) {
+  try {
+    const p = JSON.parse(localStorage.getItem(key) || "{}");
+    return p && typeof p === "object" && !Array.isArray(p) ? p : {};
+  } catch (e) { return {}; }
+}
+
+const cleanKey = s => String(s || "").normalize("NFC").replace(/[\u200B-\u200D\uFEFF]/g, "").trim();
+
+let words = {}, letters = {}, IV, BC, VS, SC;
+
+function applyData(d) {
+  d = d && typeof d === "object" && !Array.isArray(d) ? d : {};
+  const rawWords = d.words || {};
+  const rawLetters = d.letters || {};
+  words = {};
+  letters = {};
+  for (const k in rawWords) {
+    const ck = cleanKey(k);
+    if (ck) words[ck] = String(rawWords[k] || "").trim();
+  }
+  for (const k in rawLetters) {
+    const ck = cleanKey(k);
+    if (ck) letters[ck] = String(rawLetters[k] || "").trim();
+  }
+  rebuild();
+}
+
+const initialVowels = { "അ":"اَ", "ആ":"آ", "ഇ":"اِ", "ഈ":"اِی", "ഉ":"اُ", "ഊ":"اُو", "ഋ":"ِرُ", "എ":"ا٘", "ഏ":"ا٘ي", "ഐ":"اَیْ", "ഒ":"اٗ", "ഓ":"اٗو", "ഔ":"اَوْ" };
+const baseConsonants = {
+  "ൻ":"نْ", "ൽ":"لْ", "ർ":"رٛ", "ൾ":"ۻۡ", "ൺ":"ڹۡ", "ൿ":"كۡ",
+  "ക്ക":"كّ", "ഗ്ഗ":"گّ", "ങ്ങ":"ۼّ", "ച്ച":"چّ", "ജ്ജ":"جّ", "ഞ്ഞ":"ڿّ",
+  "ട്ട":"ڊّ", "ണ്ണ":"ڹّ", "ത്ത":"تّ", "ദ്ധ":"دّ", "ന്ന":"نّ", "പ്പ":"پّ",
+  "ബ്ബ":"بّ", "മ്മ":"مّ", "യ്യ":"يّ", "ല്ല":"لّ", "വ്വ":"وّ", "ശ്ശ":"ۺّ",
+  "സ്സ":"سّ", "ള്ള":"ۻّ", "റ്റ":"رّ",
+  "ന്ത":"نْت", "ണ്ട":"ڹْڊ", "ങ്ക":"ۼْك", "ഞ്ച":"ڿْچ", "മ്പ":"مْپ", "ന്റ":"نْر",
+  "സ്ഥ":"سْت", "ന്ദ":"نْد", "ക്ഷ":"كْش", "ക്ത":"كْت", "സ്ക":"سْك",
+  "ക്ര":"كْر", "പ്ര":"پْر", "ത്ര":"تْر", "പ്ല":"پْل", "സ്വ":"سْو", "ത്വ":"تْو",
+  "ക":"ك", "ഖ":"كھ", "ഗ":"گ", "ഘ":"گھ", "ങ":"ۼ",
+  "ച":"چ", "ഛ":"چھ", "ജ":"ج", "ഝ":"جھ", "ഞ":"ڿ",
+  "ട":"ڊ", "ഠ":"ڊھ", "ഡ":"ڗ", "ഢ":"ڗھ", "ണ":"ڹ",
+  "ത":"ت", "ഥ":"تھ", "ദ":"د", "ധ":"دھ", "ന":"ن",
+  "പ":"پ", "ഫ":"ف", "ബ":"ب", "ഭ":"بھ", "മ":"م",
+  "യ":"ي", "ര":"ڔ", "ല":"ل", "വ":"و", "ശ":"ۺ",
+  "ഷ":"ش", "സ":"س", "ഹ":"ه", "ള":"ۻ", "ഴ":"ژ", "റ":"ر"
+};
+const vowelSigns = { "ാ":"َا", "ി":"ِ", "ീ":"ِي", "ു":"ُ", "ൂ":"ُو", "െ":"٘", "േ":"٘ي", "ൈ":"َیْ", "ൊ":"ٗ", "ോ":"ٗو", "ൗ":"َوْ", "ൃ":"ِرُ", "്":"ۡ", "ഃ":"َهْ" };
+const chilluSet = new Set(["ൻ", "ൽ", "ർ", "ൾ", "ൺ", "ൿ"]);
+const BOUNDARY = /[\s.,\/#!$%\^&\*;:{}=\-_`~()?"'،؟൹]/u;
+
+function rebuild() {
+  IV = { ...initialVowels }; VS = { ...vowelSigns }; BC = { ...baseConsonants };
+  const all = { ...safeLoad(LETTER_KEY), ...letters };
+  for (const k in all) {
+    const ck = cleanKey(k);
+    if (ck in initialVowels) IV[ck] = all[k];
+    else if (ck in vowelSigns) VS[ck] = all[k];
+    else BC[ck] = all[k];
+  }
+  SC = Object.keys(BC).sort((a, b) => Array.from(b).length - Array.from(a).length);
+}
+
+function convertLogic(text) {
+  text = String(text || "").normalize("NFC");
+  let result = "", i = 0;
+  const isBoundary = idx => idx >= text.length || BOUNDARY.test(text[idx]);
+
+  while (i < text.length) {
+    const char = text[i];
+    if (IV[char]) { result += IV[char]; i++; continue; }
+    if (char === "ം") { result += isBoundary(i + 1) ? "مْ" : "مٛ"; i++; continue; }
+    let found = false;
+    for (const con of SC) {
+      if (!text.startsWith(con, i)) continue;
+      const arbiCon = BC[con];
+      const ni = i + con.length, nc = text[ni] || "";
+      if (nc === "ം") {
+        result += arbiCon + "َ" + (isBoundary(ni + 1) ? "مْ" : "مٛ");
+        i = ni + 1;
+      } else if (VS[nc]) {
+        const sign = VS[nc];
+        if (text[ni + 1] === "ം") {
+          result += arbiCon + sign + (isBoundary(ni + 2) ? "مْ" : "مٛ");
+          i = ni + 2;
+        } else { result += arbiCon + sign; i = ni + 1; }
+      } else {
+        result += chilluSet.has(con) ? arbiCon : arbiCon + "َ";
+        i = ni;
+      }
+      found = true; break;
+    }
+    if (!found) { result += char; i++; }
+  }
+  return result;
+}
+
+function toArabiMalayalam(input) {
+  if (!input) return "";
+  const normInput = String(input).normalize("NFC");
+
+  const wholeClean = cleanKey(normInput);
+  if (wholeClean && Object.prototype.hasOwnProperty.call(words, wholeClean)) {
+    return words[wholeClean];
+  }
+
+  return normInput.split(/(\s+)/).map(tok => {
+    if (!tok || /^\s+$/.test(tok)) return tok;
+
+    if (/[\u0600-\u06FF]/.test(tok) && !/[\u0D00-\u0D7F]/.test(tok)) {
+      return tok;
+    }
+
+    const pureToken = cleanKey(tok);
+    if (pureToken && Object.prototype.hasOwnProperty.call(words, pureToken)) {
+      return words[pureToken];
+    }
+
+    const m = tok.match(/^([^\p{L}\p{M}\p{N}]*)([\p{L}\p{M}\p{N}]+)([^\p{L}\p{M}\p{N}]*)$/u);
+    if (m) {
+      const prefix = m[1], core = cleanKey(m[2]), suffix = m[3];
+      if (core && Object.prototype.hasOwnProperty.call(words, core)) {
+        return convertLogic(prefix) + words[core] + convertLogic(suffix);
+      }
+    }
+
+    return convertLogic(tok);
+  }).join("");
+}
+
+function escapeHtml(s) {
+  return String(s || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+function getAlphaLabel(idx) {
+  const lettersArr = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  if (idx < lettersArr.length) return lettersArr[idx];
+  return "A" + (idx - lettersArr.length + 1);
+}
+
+function renderDottedLines(count, isLong = false) {
+  if (!count || count < 1) return "";
+  let html = `<div class="ans-dots-wrap${isLong ? " long-mode" : ""}">`;
+  for (let i = 0; i < count; i++) {
+    html += `<div class="ans-dot-line"></div>`;
+  }
+  html += `</div>`;
+  return html;
+}
+
+function detectSectionNo(secText, secIndex) {
+  const s = String(secText || "").trim();
+  if (/^(VI|6)\b/i.test(s) || /വിഭാഗം\s*(VI|6|ആറ്)/i.test(s)) return 6;
+  if (/^(V|5)\b/i.test(s) || /വിഭാഗം\s*(V|5|അഞ്ച്)/i.test(s)) return 5;
+  if (/^(IV|4)\b/i.test(s) || /വിഭാഗം\s*(IV|4|നാല്)/i.test(s)) return 4;
+  if (/^(III|3)\b/i.test(s)) return 3;
+  if (/^(II|2)\b/i.test(s)) return 2;
+  if (/^(I|1)\b/i.test(s)) return 1;
+  return secIndex;
+}
+
+function getSectionWeight(secNo, totalSections) {
+  if (totalSections === 1) return 10;
+  if (secNo >= 5 || secNo === totalSections) return 4.2;
+  if (secNo === 4) return 3.0;
+  return 1.5;
+}
+
+function parseMaxMarks(marksRaw) {
+  if (!marksRaw || /^AUTO$/i.test(String(marksRaw).trim())) return 100;
+  const numMatch = String(marksRaw).match(/(\d+(?:\.\d+)?)/);
+  if (numMatch) {
+    const n = parseFloat(numMatch[1]);
+    if (n > 0) return Math.min(100, n);
+  }
+  return 100;
+}
+
+const ALLOWED_PER_Q = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10];
+
+function snapPerQ(val) {
+  let best = ALLOWED_PER_Q[0];
+  let minDiff = Math.abs(val - best);
+  for (const c of ALLOWED_PER_Q) {
+    const diff = Math.abs(val - c);
+    if (diff < minDiff) {
+      minDiff = diff;
+      best = c;
+    }
+  }
+  return best;
+}
+
+function fmtNum(n) {
+  return Number.isInteger(n) ? String(n) : String(Math.round(n * 10) / 10);
+}
+
+function computeExactMarks(sections, maxTotal = 100) {
+  const validSecs = sections.filter(s => s.qCount > 0);
+  if (!validSecs.length) return [];
+
+  const totalSecs = validSecs.length;
+  const weights = validSecs.map(s => s.qCount * getSectionWeight(s.secNo, totalSecs));
+  const sumW = weights.reduce((a, b) => a + b, 0) || 1;
+
+  let perQs = validSecs.map((s, idx) => {
+    const targetSecMarks = (weights[idx] / sumW) * maxTotal;
+    return snapPerQ(targetSecMarks / s.qCount);
+  });
+
+  const sumTotals = () =>
+    perQs.reduce((acc, pq, idx) => acc + Math.round(pq * validSecs[idx].qCount * 10) / 10, 0);
+
+  let currentSum = Math.round(sumTotals() * 10) / 10;
+  let guard = 0;
+
+  while (Math.abs(currentSum - maxTotal) >= 0.05 && guard < 200) {
+    guard++;
+    if (currentSum < maxTotal) {
+      let increased = false;
+      for (let i = validSecs.length - 1; i >= 0; i--) {
+        const nextPq = perQs[i] + 0.5;
+        const added = validSecs[i].qCount * 0.5;
+        if (currentSum + added <= maxTotal + 0.001) {
+          perQs[i] = nextPq;
+          increased = true;
+          break;
+        }
+      }
+      if (!increased) break;
+    } else {
+      let decreased = false;
+      for (let i = 0; i < validSecs.length; i++) {
+        if (perQs[i] > 1) {
+          perQs[i] = Math.round((perQs[i] - 0.5) * 10) / 10;
+          decreased = true;
+          break;
+        }
+      }
+      if (!decreased) break;
+    }
+    currentSum = Math.round(sumTotals() * 10) / 10;
+  }
+
+  return validSecs.map((s, idx) => {
+    const pq = perQs[idx];
+    const tot = Math.round(pq * s.qCount * 10) / 10;
+    return {
+      secId: s.id,
+      tag: `${s.qCount}×${fmtNum(pq)}=${fmtNum(tot)}`,
+      total: tot
+    };
+  });
+}
+
+function generatePaper() {
+  const lines = $("rawInput").value.split(/\r?\n/);
+  const meta = {
+    title: "نموذج الإمتحان السنوي العمومي - هيئة التعليم الإسلامي",
+    place: "",
+    cls: "7",
+    subject: "تَارِيخُ الْإِسْلَامِ",
+    time: "الوقت : ساعتان",
+    marksRaw: "100",
+    year: "١٤٤٧ هـ / ٢٠٢٦ م"
+  };
+
+  const sections = [];
+  const items = [];
+  let currentSec = null;
+  let secCounter = 0;
+  let pendingQItem = null;
+
+  for (let rawLine of lines) {
+    const line = rawLine.trim();
+    if (!line) continue;
+
+    if (/^TITLE\s*:/i.test(line)) { meta.title = toArabiMalayalam(line.replace(/^TITLE\s*:/i, "").trim()); continue; }
+    if (/^PLACE\s*:/i.test(line)) { meta.place = toArabiMalayalam(line.replace(/^PLACE\s*:/i, "").trim()); continue; }
+    if (/^CLASS\s*:/i.test(line)) { meta.cls = toArabiMalayalam(line.replace(/^CLASS\s*:/i, "").trim()); continue; }
+    if (/^SUBJECT\s*:/i.test(line)) { meta.subject = toArabiMalayalam(line.replace(/^SUBJECT\s*:/i, "").trim()); continue; }
+    if (/^TIME\s*:/i.test(line)) { meta.time = toArabiMalayalam(line.replace(/^TIME\s*:/i, "").trim()); continue; }
+    if (/^MARKS\s*:/i.test(line)) { meta.marksRaw = line.replace(/^MARKS\s*:/i, "").trim(); continue; }
+    if (/^YEAR\s*:/i.test(line)) { meta.year = toArabiMalayalam(line.replace(/^YEAR\s*:/i, "").trim()); continue; }
+
+    if (/^SECTION\s*:/i.test(line)) {
+      secCounter++;
+      const rest = line.replace(/^SECTION\s*:/i, "").trim();
+      const parts = rest.split("|");
+      const rawSecTitle = parts[0].trim();
+      const manualMark = parts[1] ? parts[1].trim() : "";
+      const secNo = detectSectionNo(rawSecTitle, secCounter);
+      currentSec = {
+        id: secCounter,
+        secNo,
+        rawTitle: rawSecTitle,
+        manualMark,
+        qCount: 0
+      };
+      sections.push(currentSec);
+      items.push({ type: "section", sec: currentSec });
+      pendingQItem = null;
+      continue;
+    }
+
+    if (!currentSec) {
+      secCounter++;
+      currentSec = { id: secCounter, secNo: secCounter, rawTitle: "", manualMark: "", qCount: 0 };
+      sections.push(currentSec);
+    }
+
+    if (/^MATCH\s*:/i.test(line)) {
+      const rest = line.replace(/^MATCH\s*:/i, "").trim();
+      const parts = rest.split("|");
+      currentSec.qCount++;
+      const it = { type: "match", secNo: currentSec.secNo, right: (parts[0] || "").trim(), left: (parts[1] || "").trim(), opts: [] };
+      items.push(it);
+      pendingQItem = null;
+      continue;
+    }
+
+    if (/^OPT\s*:/i.test(line)) {
+      const opts = line.replace(/^OPT\s*:/i, "").split("|").map(s => s.trim()).filter(Boolean);
+      if (pendingQItem) {
+        pendingQItem.opts = opts;
+      } else {
+        items.push({ type: "optsOnly", opts });
+      }
+      continue;
+    }
+
+    if (/^SHORT\s*:/i.test(line)) {
+      currentSec.qCount++;
+      const it = { type: "short", secNo: currentSec.secNo, text: line.replace(/^SHORT\s*:/i, "").trim(), opts: [] };
+      items.push(it);
+      pendingQItem = null;
+      continue;
+    }
+
+    if (/^(LONG|ESSAY)\s*:/i.test(line)) {
+      currentSec.qCount++;
+      const it = { type: "long", secNo: currentSec.secNo, text: line.replace(/^(LONG|ESSAY)\s*:/i, "").trim(), opts: [] };
+      items.push(it);
+      pendingQItem = null;
+      continue;
+    }
+
+    if (/^FILL\s*:/i.test(line)) {
+      currentSec.qCount++;
+      const it = { type: "fill", secNo: currentSec.secNo, text: line.replace(/^FILL\s*:/i, "").trim(), opts: [] };
+      items.push(it);
+      pendingQItem = null;
+      continue;
+    }
+
+    if (/^Q\s*:/i.test(line)) {
+      currentSec.qCount++;
+      const it = { type: "q", secNo: currentSec.secNo, text: line.replace(/^Q\s*:/i, "").trim(), opts: [] };
+      items.push(it);
+      pendingQItem = it;
+      continue;
+    }
+
+    currentSec.qCount++;
+    const it = { type: "q", secNo: currentSec.secNo, text: line, opts: [] };
+    items.push(it);
+    pendingQItem = it;
+  }
+
+  const maxMarksLimit = parseMaxMarks(meta.marksRaw);
+  const autoMarksList = computeExactMarks(sections, maxMarksLimit);
+  const autoMap = {};
+  let autoSum = 0;
+  for (const m of autoMarksList) {
+    autoMap[m.secId] = m.tag;
+    autoSum = Math.round((autoSum + m.total) * 10) / 10;
+  }
+
+  const marksDisplay = `العلامات : ${fmtNum(autoSum || maxMarksLimit)}`;
+
+  let bodyHtml = "";
+  let qCounter = 1;
+  let matchRows = [];
+
+  function flushMatch() {
+    if (!matchRows.length) return;
+    bodyHtml += `<div class="match-block"><table class="match-table">`;
+    matchRows.forEach((r, idx) => {
+      const alpha = getAlphaLabel(idx);
+      bodyHtml += `
+        <tr>
+          <td class="match-right"><span class="qp-q-num">${r.num}.</span> ${escapeHtml(toArabiMalayalam(r.right))}</td>
+          <td class="match-mid"><span class="ans-letter-box"></span></td>
+          <td class="match-left"><span class="match-alpha">${alpha}.</span> ${escapeHtml(toArabiMalayalam(r.left))}</td>
+        </tr>`;
+    });
+    bodyHtml += `</table></div>`;
+    matchRows = [];
+  }
+
+  for (const it of items) {
+    if (it.type === "section") {
+      flushMatch();
+      const s = it.sec;
+      const secTitle = toArabiMalayalam(s.rawTitle);
+      const secMark = s.manualMark ? s.manualMark : (autoMap[s.id] || "");
+      bodyHtml += `
+        <div class="qp-section">
+          <span>${escapeHtml(secTitle)}</span>
+          ${secMark ? `<span class="qp-mark-tag">${escapeHtml(secMark)}</span>` : ""}
+        </div>`;
+      continue;
+    }
+
+    if (it.type === "match") {
+      matchRows.push({ num: qCounter++, right: it.right, left: it.left });
+      continue;
+    }
+
+    flushMatch();
+
+    if (it.type === "optsOnly") {
+      bodyHtml += `<div class="qp-opts">`;
+      for (const o of it.opts) {
+        bodyHtml += `<span class="qp-opt-item"><span class="chk-box"></span> ${escapeHtml(toArabiMalayalam(o))}</span>`;
+      }
+      bodyHtml += `</div>`;
+      continue;
+    }
+
+    const num = qCounter++;
+    const optsHtml = it.opts && it.opts.length
+      ? `<div class="qp-opts">${it.opts.map(o => `<span class="qp-opt-item"><span class="chk-box"></span> ${escapeHtml(toArabiMalayalam(o))}</span>`).join("")}</div>`
+      : "";
+
+    if (it.type === "short") {
+      bodyHtml += `
+        <div class="qp-q-block">
+          <div class="qp-q"><span class="qp-q-num">${num}.</span> ${escapeHtml(toArabiMalayalam(it.text))}</div>
+          ${renderDottedLines(1, false)}
+        </div>`;
+      continue;
+    }
+
+    if (it.type === "long") {
+      bodyHtml += `
+        <div class="qp-q-block">
+          <div class="qp-q"><span class="qp-q-num">${num}.</span> ${escapeHtml(toArabiMalayalam(it.text))}</div>
+          ${renderDottedLines(2, true)}
+        </div>`;
+      continue;
+    }
+
+    if (it.type === "fill") {
+      bodyHtml += `
+        <div class="qp-q-block">
+          <div class="qp-q"><span class="qp-q-num">${num}.</span> ${escapeHtml(toArabiMalayalam(it.text))}</div>
+        </div>`;
+      continue;
+    }
+
+    const isLongSec = it.secNo >= 5;
+    const dotsCount = it.opts.length ? 0 : (it.secNo === 4 ? 1 : (isLongSec ? 2 : 0));
+    bodyHtml += `
+      <div class="qp-q-block">
+        <div class="qp-q"><span class="qp-q-num">${num}.</span> ${escapeHtml(toArabiMalayalam(it.text))}</div>
+        ${optsHtml}
+        ${renderDottedLines(dotsCount, isLongSec)}
+      </div>`;
+  }
+
+  flushMatch();
+
+  const headerHtml = `
+    <div class="qp-header-box">
+      <div class="qp-top-title">${escapeHtml(meta.title)}${meta.place ? `<span class="qp-place-gap">${escapeHtml(meta.place)}</span>` : ""}</div>
+      <div class="qp-meta-grid">
+        <div class="qp-meta-col">
+          <div>${escapeHtml(meta.time)}</div>
+          <div>${escapeHtml(marksDisplay)}</div>
+        </div>
+        <div class="qp-meta-col center">
+          <div>${escapeHtml(meta.subject)}</div>
+        </div>
+        <div class="qp-meta-col left">
+          ${meta.cls ? `<span class="qp-class-circle">${escapeHtml(meta.cls)}</span>` : ""}
+          <div style="margin-top:4px;">${escapeHtml(meta.year)}</div>
+        </div>
+      </div>
+
+      <div class="qp-student-box">
+        <div class="qp-name-box">الإسم :</div>
+        <div class="qp-roll-box">الرقم :</div>
+      </div>
+    </div>
+  `;
+
+  $("paperOutput").innerHTML =
+    headerHtml +
+    bodyHtml +
+    `<div class="qp-end-note">— انتهى —</div>
+     <div class="qp-creator-footer">Created by: Salmanul faris zaini mannarkkad | 9895993822</div>`;
+}
+
+async function loadWords(showMsg = false) {
+  try {
+    const res = await fetch(SCRIPT_URL + "?t=" + Date.now(), { cache: "no-store" });
+    if (!res.ok) return;
+    const d = await res.json();
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify(d)); } catch (e) {}
+    applyData(d);
+    generatePaper();
+    if (showMsg) toast("☁️ ഷീറ്റിൽ നിന്നുള്ള പുതിയ വാക്കുകൾ അപ്ഡേറ്റ് ചെയ്തു!");
+  } catch (e) {
+    if (showMsg) toast("⚠️ ഓഫ്‌ലൈൻ: ലോക്കൽ കാഷെ ഉപയോഗിക്കുന്നു.");
+  }
+}
+
+async function saveSingleWord() {
+  const mal = cleanKey($("fixMal").value);
+  const arb = $("fixArb").value.trim();
+  if (!mal || !arb) {
+    toast("മലയാളവും ശരിയായ അറബി മലയാളവും നൽകുക!");
+    return;
+  }
+  words[mal] = arb;
+  try { localStorage.setItem(CACHE_KEY, JSON.stringify({ words, letters })); } catch (e) {}
+  generatePaper();
+
+  const btn = $("saveWordBtn");
+  btn.disabled = true;
+  try {
+    await fetch(SCRIPT_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ kind: "വാക്ക്", items: [{ mal, arb }] })
+    });
+    $("fixMal").value = "";
+    $("fixArb").value = "";
+    toast("⚡ വാക്ക് ഷീറ്റിലേക്ക് സേവ് ചെയ്തു!");
+  } catch (e) {
+    toast("⚠️ ഷീറ്റിലേക്ക് അയക്കാനായില്ല.");
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+$("rawInput").value = `TITLE: نموذج الإمتحان السنوي العمومي - هيئة التعليم الإسلامي
+PLACE: മണ്ണാർക്കാട്
+CLASS: 7
+SUBJECT: തരീഖുൽ ഇസ്‌ലാം
+TIME: الوقت : ساعتان
+MARKS: 100
+YEAR: ١٤٤٧ هـ / ٢٠٢٦ م
+
+SECTION: I. ശരിയുത്തരം തിരഞ്ഞെടുക്കുക :-
+Q: ഉമവി ഭരണകാലം ഏത് വർഷം മുതലാണ്?
+OPT: هـ ۳۲۱ | هـ ۱۳۲ | هـ ۲۳۱
+Q: മുറൂജുദ്ദഹബ് എന്ന കൃതിയുടെ കർത്താവ്?
+OPT: تاريخ | مُعْجَمْ | الرسالة
+
+SECTION: II. ചേരുംപടി ചേർക്കുക :-
+MATCH: അറബ് രാജ്യം | شعر
+MATCH: ഉമവിയ്യ | فقه
+
+SECTION: III. വിട്ടഭാഗം പൂരിപ്പിക്കുക :-
+FILL: ഇസ്താംബൂളിന്റെ ......................
+FILL: മദ്ഹബുകൾ ......................
+
+SECTION: IV. ഒറ്റവാക്കിൽ ഉത്തരമെഴുതുക :-
+SHORT: ഇന്ത്യയിൽ മുസ്‌ലിം ഭരണകൂടം സ്ഥാപിച്ചത്?
+SHORT: ഒന്നാം ലോക മഹായുദ്ധം നടന്ന വർഷം?
+
+SECTION: V. വിശദീകരിക്കുക :-
+LONG: ലോക മുസ്‌ലിംകൾ നേരിടുന്ന പ്രധാന പ്രശ്നം?
+LONG: ഉമവിയ്യ ഖിലാഫത്ത് അവസാനിക്കാൻ കാരണം?`;
+
+$("generateBtn").addEventListener("click", generatePaper);
+$("syncBtn").addEventListener("click", () => loadWords(true));
+$("saveWordBtn").addEventListener("click", saveSingleWord);
+
+applyData(safeLoad(CACHE_KEY));
+generatePaper();
+loadWords(false);
+</script>
+</body>
+</html>

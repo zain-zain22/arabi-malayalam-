@@ -44,6 +44,27 @@
     border-radius: 3px;
     font-family: monospace;
   }
+  .option-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: center;
+    margin-bottom: 10px;
+    font-size: 13.5px;
+  }
+  .option-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .option-row select {
+    padding: 6px 10px;
+    border-radius: 5px;
+    border: 1px solid #94a3b8;
+    font-family: inherit;
+    font-size: 13.5px;
+    background: #fff;
+  }
   textarea#rawInput {
     width: 100%;
     height: 250px;
@@ -98,7 +119,7 @@
     font-size: 16px;
   }
 
-  /* A4 ചോദ്യപേപ്പർ പ്രിവ്യൂ (ബോർഡർ ലൈൻ + ചോദ്യങ്ങൾ കൂടുമ്പോൾ പേജുകൾ തനിയെ കൂടും) */
+  /* A4 ചോദ്യപേപ്പർ പ്രിവ്യൂ */
   .paper-wrapper {
     width: 100%;
     max-width: 210mm;
@@ -109,51 +130,53 @@
     box-shadow: 0 2px 12px rgba(0,0,0,0.08);
   }
   .paper-sheet {
+    --qp-font: 22px;
     width: 100%;
     direction: rtl;
     text-align: right;
     color: #000;
-    font-size: 24px;
-    line-height: 2;
-    border: 1.5px solid #000;
-    padding: 12px 14px;
+    font-size: var(--qp-font);
+    line-height: 2.12;
+    border: 1.8px solid #000;
+    padding: 14px 16px;
   }
 
   /* ഹെഡർ ബോക്സ് */
   .qp-header-box {
     width: 100%;
-    border: 1.5px solid #000;
-    padding: 10px 12px;
-    margin-bottom: 16px;
+    border: 1.8px solid #000;
+    padding: 12px 14px;
+    margin-bottom: 18px;
     break-inside: avoid;
     page-break-inside: avoid;
   }
   .qp-top-title {
     text-align: center;
-    font-size: 17.5px;
+    font-size: calc(var(--qp-font) + 1px);
     font-weight: bold;
-    border-bottom: 1px solid #000;
-    padding-bottom: 6px;
-    margin-bottom: 8px;
+    border-bottom: 1.2px solid #000;
+    padding-bottom: 8px;
+    margin-bottom: 10px;
   }
   .qp-place-gap {
-    margin: 0 10px;
+    margin: 0 12px;
   }
   .qp-meta-grid {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 12px;
-    font-size: 15px;
+    gap: 14px;
+    font-size: calc(var(--qp-font) - 2.5px);
     font-weight: bold;
-    padding-bottom: 8px;
-    border-bottom: 1px solid #000;
+    padding-bottom: 10px;
+    border-bottom: 1.2px solid #000;
   }
   .qp-meta-col {
     flex: 1;
   }
   .qp-meta-col.center {
     text-align: center;
+    font-size: calc(var(--qp-font) - 1px);
   }
   .qp-meta-col.left {
     text-align: left;
@@ -162,12 +185,12 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 34px;
-    height: 34px;
-    padding: 0 8px;
-    border: 1.8px solid #000;
+    min-width: 44px;
+    height: 44px;
+    padding: 0 10px;
+    border: 2px solid #000;
     border-radius: 999px;
-    font-size: 16px;
+    font-size: calc(var(--qp-font) - 1px);
     font-weight: bold;
     line-height: 1;
     -webkit-print-color-adjust: exact;
@@ -177,99 +200,99 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 14px;
-    font-size: 15.5px;
+    gap: 16px;
+    font-size: calc(var(--qp-font) - 2px);
     font-weight: bold;
-    padding-top: 8px;
+    padding-top: 10px;
   }
   .qp-name-box {
     flex: 2;
-    border: 1px solid #000;
-    padding: 6px 10px;
-    min-height: 32px;
+    border: 1.4px solid #000;
+    padding: 8px 12px;
+    min-height: 42px;
   }
   .qp-roll-box {
     flex: 1;
-    border: 1px solid #000;
-    padding: 6px 10px;
-    min-height: 32px;
+    border: 1.4px solid #000;
+    padding: 8px 12px;
+    min-height: 42px;
   }
 
   /* വിഭാഗം & ചോദ്യങ്ങൾ */
   .qp-section {
-    margin-top: 18px;
-    margin-bottom: 8px;
+    margin-top: 20px;
+    margin-bottom: 10px;
     display: flex;
     justify-content: space-between;
     align-items: center;
     font-weight: bold;
-    font-size: 16.5px;
-    border-bottom: 1px solid #000;
-    padding-bottom: 4px;
+    font-size: calc(var(--qp-font) - 0.5px);
+    border-bottom: 1.2px solid #000;
+    padding-bottom: 5px;
     break-after: avoid;
     page-break-after: avoid;
   }
   .qp-mark-tag {
     direction: ltr;
-    font-size: 14.5px;
+    font-size: calc(var(--qp-font) - 3.5px);
     font-weight: bold;
   }
   .qp-q-block {
-    margin: 10px 0 14px;
+    margin: 12px 0 16px;
     padding-right: 4px;
     break-inside: avoid;
     page-break-inside: avoid;
   }
   .qp-q {
     margin: 2px 0;
+    font-size: var(--qp-font);
   }
   .qp-q-num {
     font-weight: bold;
-    margin-left: 6px;
+    margin-left: 8px;
   }
 
   /* കുട്ടികൾക്ക് ഉത്തരം എഴുതാനുള്ള ഡോട്ടഡ് ലൈനുകൾ */
   .ans-dots-wrap {
     margin-top: 8px;
-    margin-right: 22px;
+    margin-right: 24px;
     break-inside: avoid;
     page-break-inside: avoid;
   }
   .ans-dot-line {
-    border-bottom: 1.4px dotted #000;
-    height: 24px;
+    border-bottom: 1.5px dotted #000;
+    height: 30px;
     width: 100%;
   }
   .ans-dots-wrap.long-mode .ans-dot-line {
-    height: 34px;
+    height: 38px;
   }
   .ans-dots-wrap.long-mode .ans-dot-line + .ans-dot-line {
-    margin-top: 6px;
+    margin-top: 8px;
   }
 
   .qp-opts {
     display: flex;
     flex-wrap: wrap;
-    gap: 22px;
-    margin: 6px 24px 12px 0;
-    font-size: 16px;
+    gap: 24px;
+    margin: 8px 26px 14px 0;
+    font-size: calc(var(--qp-font) - 1px);
     break-inside: avoid;
     page-break-inside: avoid;
   }
   .qp-opt-item {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
   }
   .chk-box {
     display: inline-block;
-    width: 17px;
-    height: 17px;
-    border: 1.6px solid #000;
+    width: 23px;
+    height: 23px;
+    border: 1.8px solid #000;
     flex-shrink: 0;
   }
 
-  /* ചേരുംപടി ബ്ലോക്ക്: വലത് ചോദ്യം | നടുവിൽ ആൽഫബെറ്റ് എഴുതാനുള്ള ബോക്സ് | ഇടത് ആൽഫബെറ്റ് ഉത്തരം */
   .match-block {
     break-inside: avoid;
     page-break-inside: avoid;
@@ -277,42 +300,44 @@
   .match-table {
     width: 100%;
     border-collapse: separate;
-    border-spacing: 0 8px;
-    margin: 6px 0 12px;
+    border-spacing: 0 10px;
+    margin: 8px 0 14px;
   }
   .match-table tr {
     break-inside: avoid;
     page-break-inside: avoid;
   }
   .match-table td {
-    padding: 4px 8px;
+    padding: 5px 8px;
     vertical-align: middle;
+    font-size: calc(var(--qp-font) - 0.5px);
   }
-  .match-right { width: 46%; }
-  .match-mid { width: 10%; text-align: center; }
-  .match-left { width: 44%; direction: ltr; text-align: left; }
+  .match-right { width: 45%; }
+  .match-mid { width: 12%; text-align: center; }
+  .match-left { width: 43%; direction: ltr; text-align: left; }
   .ans-letter-box {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 28px;
-    height: 26px;
-    border: 1.6px solid #000;
-    border-radius: 3px;
-    font-size: 13px;
+    width: 38px;
+    height: 36px;
+    border: 1.8px solid #000;
+    border-radius: 4px;
+    font-size: 16px;
     font-weight: bold;
     background: #fff;
   }
   .match-alpha {
     font-weight: bold;
-    margin-right: 6px;
+    margin-right: 8px;
+    font-size: calc(var(--qp-font) - 1px);
     font-family: Arial, sans-serif;
   }
 
   .qp-end-note {
-    margin-top: 22px;
+    margin-top: 24px;
     text-align: center;
-    font-size: 14px;
+    font-size: calc(var(--qp-font) - 3px);
     font-weight: bold;
     color: #222;
     break-inside: avoid;
@@ -366,8 +391,10 @@
     }
     .paper-sheet {
       width: 100% !important;
-      border: 1.5px solid #000 !important;
-      padding: 12px 14px !important;
+      border: 1.8px solid #000 !important;
+      padding: 14px 16px !important;
+      font-size: var(--qp-font) !important;
+      line-height: 2.15 !important;
     }
     .qp-creator-footer {
       display: none !important;
@@ -390,14 +417,32 @@
   <h2>📄 അറബി മലയാളം ചോദ്യപേപ്പർ ജനറേറ്റർ</h2>
   <div class="hint-box">
     <b>ചോദ്യങ്ങൾ നൽകേണ്ട ഫോർമാറ്റ്:</b><br>
-    • ഹെഡർ: <code>TITLE:</code>, <code>PLACE:</code>, <code>CLASS:</code>, <code>SUBJECT:</code>, <code>TIME:</code>, <code>MARKS:</code> (ഡിഫോൾട്ട് 100 — <code>1</code>, <code>1.5</code>, <code>2</code> മാർക്കുകളോടെ കൃത്യം 100 തികയ്ക്കും), <code>YEAR:</code><br>
+    • ഹെഡർ: <code>TITLE:</code>, <code>PLACE:</code>, <code>CLASS:</code>, <code>SUBJECT:</code>, <code>TIME:</code>, <code>MARKS:</code>, <code>YEAR:</code><br>
     • വിഭാഗം: <code>SECTION: I. ശരിയുത്തരം തിരഞ്ഞെടുക്കുക :-</code><br>
-    • MCQ ചോദ്യം: <code>Q: ചോദ്യം</code> തുടർന്ന് അടുത്ത വരിയിൽ <code>OPT: ഓപ്ഷൻ 1 | ഓപ്ഷൻ 2 | ഓപ്ഷൻ 3</code><br>
-    • ചേരുംപടി: <code>MATCH: ചോദ്യം | ഉത്തരം</code> (ഇടത് ഉത്തരങ്ങൾക്ക് <code>A, B, C...</code> ആൽഫബെറ്റ് തനിയെ വരും; കുട്ടികൾ ബോക്സിൽ ആൽഫബെറ്റ് എഴുതിയാൽ മതി)<br>
-    • പൂരിപ്പിക്കുക: <code>FILL: വിട്ടഭാഗം ............</code><br>
-    • നാലാം വിഭാഗം (1 ഡോട്ടഡ് ലൈൻ): <code>SHORT: ചോദ്യം</code> അല്ലെങ്കിൽ സെക്ഷൻ IV-ൽ <code>Q: ചോദ്യം</code><br>
-    • അഞ്ചാം വിഭാഗം (2 ഡോട്ടഡ് ലൈൻ): <code>LONG: ചോദ്യം</code> അല്ലെങ്കിൽ സെക്ഷൻ V-ൽ <code>Q: ചോദ്യം</code><br>
-    <i>(ചോദ്യങ്ങൾ കൂടുമ്പോൾ പേജുകൾ തനിയെ കൂടും; പ്രിവ്യൂവിലെ ടെക്സ്റ്റിൽ നേരിട്ട് ക്ലിക്ക് ചെയ്തും എഡിറ്റ് ചെയ്യാം!)</i>
+    • MCQ: <code>Q:</code> തുടർന്ന് <code>OPT: ഓപ്ഷൻ 1 | ഓപ്ഷൻ 2 | ഓപ്ഷൻ 3</code><br>
+    • ചേരുംപടി: <code>MATCH: ചോദ്യം | ഉത്തരം</code> &nbsp;|&nbsp; പൂരിപ്പിക്കുക: <code>FILL: വാചകം ............</code><br>
+    • ഒറ്റവാക്കിൽ ഉത്തരം: <code>SHORT: ചോദ്യം</code> &nbsp;|&nbsp; വിശദീകരിച്ച് ഉത്തരം: <code>LONG: ചോദ്യം</code>
+  </div>
+
+  <div class="option-row">
+    <div class="option-group">
+      <label for="qpFontSize"><b>ഫോണ്ട് സൈസ്:</b></label>
+      <select id="qpFontSize">
+        <option value="20.5px">സാധാരണ (20.5px)</option>
+        <option value="22px" selected>വലുത് (22px)</option>
+        <option value="24px">വളരെ വലുത് (24px)</option>
+        <option value="26px">ഏറ്റവും വലുത് (26px)</option>
+      </select>
+    </div>
+
+    <div class="option-group">
+      <label for="longLinesCount"><b>അവസാന സെക്ഷനിലെ ഉത്തരവരികൾ:</b></label>
+      <select id="longLinesCount">
+        <option value="2">2 വരി</option>
+        <option value="3" selected>3 വരി</option>
+        <option value="4">4 വരി</option>
+      </select>
+    </div>
   </div>
 
   <textarea id="rawInput"></textarea>
@@ -693,8 +738,15 @@ function computeExactMarks(sections, maxTotal = 100) {
   });
 }
 
+function applyFontSize() {
+  const chosenSize = $("qpFontSize")?.value || "22px";
+  $("paperOutput").style.setProperty("--qp-font", chosenSize);
+}
+
 function generatePaper() {
+  applyFontSize();
   const lines = $("rawInput").value.split(/\r?\n/);
+  const longLinesCount = parseInt($("longLinesCount")?.value || "3", 10) || 3;
   const meta = {
     title: "نموذج الإمتحان السنوي العمومي - هيئة التعليم الإسلامي",
     place: "",
@@ -886,7 +938,7 @@ function generatePaper() {
       bodyHtml += `
         <div class="qp-q-block">
           <div class="qp-q"><span class="qp-q-num">${num}.</span> ${escapeHtml(toArabiMalayalam(it.text))}</div>
-          ${renderDottedLines(2, true)}
+          ${renderDottedLines(longLinesCount, true)}
         </div>`;
       continue;
     }
@@ -900,7 +952,7 @@ function generatePaper() {
     }
 
     const isLongSec = it.secNo >= 5;
-    const dotsCount = it.opts.length ? 0 : (it.secNo === 4 ? 1 : (isLongSec ? 2 : 0));
+    const dotsCount = it.opts.length ? 0 : (it.secNo === 4 ? 1 : (isLongSec ? longLinesCount : 0));
     bodyHtml += `
       <div class="qp-q-block">
         <div class="qp-q"><span class="qp-q-num">${num}.</span> ${escapeHtml(toArabiMalayalam(it.text))}</div>
@@ -1017,6 +1069,8 @@ LONG: ലോക മുസ്‌ലിംകൾ നേരിടുന്ന പ�
 LONG: ഉമവിയ്യ ഖിലാഫത്ത് അവസാനിക്കാൻ കാരണം?`;
 
 $("generateBtn").addEventListener("click", generatePaper);
+$("qpFontSize").addEventListener("change", applyFontSize);
+$("longLinesCount").addEventListener("change", generatePaper);
 $("syncBtn").addEventListener("click", () => loadWords(true));
 $("saveWordBtn").addEventListener("click", saveSingleWord);
 

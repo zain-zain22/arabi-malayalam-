@@ -57,6 +57,40 @@
     align-items: center;
     gap: 8px;
   }
+  .stepper-box {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid #94a3b8;
+    border-radius: 6px;
+    overflow: hidden;
+    background: #f8fafc;
+  }
+  .step-btn {
+    border: none;
+    background: #e2e8f0;
+    color: #0f172a;
+    width: 32px;
+    height: 30px;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+  }
+  .step-btn:hover {
+    background: #cbd5e1;
+  }
+  .step-val {
+    min-width: 58px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 0 6px;
+    color: #1e293b;
+    font-family: monospace;
+  }
   .option-row select {
     padding: 6px 10px;
     border-radius: 5px;
@@ -426,13 +460,12 @@
 
   <div class="option-row">
     <div class="option-group">
-      <label for="qpFontSize"><b>ഫോണ്ട് സൈസ്:</b></label>
-      <select id="qpFontSize">
-        <option value="20.5px">സാധാരണ (20.5px)</option>
-        <option value="22px" selected>വലുത് (22px)</option>
-        <option value="24px">വളരെ വലുത് (24px)</option>
-        <option value="26px">ഏറ്റവും വലുത് (26px)</option>
-      </select>
+      <span><b>ഫോണ്ട് സൈസ്:</b></span>
+      <div class="stepper-box">
+        <button type="button" class="step-btn" id="fontMinusBtn" title="ഫോണ്ട് കുറയ്ക്കുക">-</button>
+        <span class="step-val" id="fontSizeLabel">22px</span>
+        <button type="button" class="step-btn" id="fontPlusBtn" title="ഫോണ്ട് കൂട്ടുക">+</button>
+      </div>
     </div>
 
     <div class="option-group">
@@ -472,6 +505,11 @@ const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx0Oewq4LVUDt25Qn6WF
 const CACHE_KEY = "arbi_remote_cache";
 const LETTER_KEY = "my_arbi_letters";
 const $ = id => document.getElementById(id);
+
+let currentFontPx = 22;
+const MIN_FONT_PX = 16;
+const MAX_FONT_PX = 32;
+const FONT_STEP = 0.5;
 
 function toast(m) {
   const t = $("toast");
@@ -739,8 +777,15 @@ function computeExactMarks(sections, maxTotal = 100) {
 }
 
 function applyFontSize() {
-  const chosenSize = $("qpFontSize")?.value || "22px";
-  $("paperOutput").style.setProperty("--qp-font", chosenSize);
+  const valStr = `${fmtNum(currentFontPx)}px`;
+  $("paperOutput").style.setProperty("--qp-font", valStr);
+  if ($("fontSizeLabel")) $("fontSizeLabel").textContent = valStr;
+}
+
+function changeFontSize(delta) {
+  const next = Math.min(MAX_FONT_PX, Math.max(MIN_FONT_PX, Math.round((currentFontPx + delta) * 10) / 10));
+  currentFontPx = next;
+  applyFontSize();
 }
 
 function generatePaper() {
@@ -1069,7 +1114,8 @@ LONG: ലോക മുസ്‌ലിംകൾ നേരിടുന്ന പ�
 LONG: ഉമവിയ്യ ഖിലാഫത്ത് അവസാനിക്കാൻ കാരണം?`;
 
 $("generateBtn").addEventListener("click", generatePaper);
-$("qpFontSize").addEventListener("change", applyFontSize);
+$("fontPlusBtn").addEventListener("click", () => changeFontSize(FONT_STEP));
+$("fontMinusBtn").addEventListener("click", () => changeFontSize(-FONT_STEP));
 $("longLinesCount").addEventListener("change", generatePaper);
 $("syncBtn").addEventListener("click", () => loadWords(true));
 $("saveWordBtn").addEventListener("click", saveSingleWord);

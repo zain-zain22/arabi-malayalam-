@@ -24,10 +24,42 @@
     box-shadow: 0 2px 10px rgba(0,0,0,0.08);
   }
   .editor-panel h2 {
-    margin: 0 0 6px;
+    margin: 0 0 10px;
     font-size: 18px;
     color: #1a365d;
   }
+
+  /* ടാബ് ബാർ */
+  .main-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid #cbd5e1;
+    padding-bottom: 8px;
+  }
+  .tab-btn {
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #334155;
+    padding: 7px 14px;
+    border-radius: 6px;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .tab-btn.active {
+    background: #1e40af;
+    color: #fff;
+    border-color: #1e40af;
+  }
+  .tab-pane {
+    display: none;
+  }
+  .tab-pane.active {
+    display: block;
+  }
+
   .hint-box {
     background: #f8fafc;
     border: 1px solid #cbd5e1;
@@ -125,10 +157,15 @@
     cursor: pointer;
     font-family: inherit;
   }
+  .btn-sm {
+    padding: 6px 11px;
+    font-size: 12.5px;
+  }
   .btn-primary { background: #1e40af; color: #fff; }
   .btn-green { background: #15803d; color: #fff; }
   .btn-dark { background: #111827; color: #fff; }
   .btn-gray { background: #e2e8f0; color: #1e293b; }
+  .btn-amber { background: #b45309; color: #fff; }
   .btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
   .dict-bar {
@@ -151,6 +188,97 @@
   .dict-bar input.arb-in {
     direction: rtl;
     font-size: 16px;
+  }
+
+  /* വേർഡ്-ബൈ-വേർഡ് തിരുത്തൽ ടാബ് */
+  .review-panel h3 {
+    margin: 0 0 8px;
+    font-size: 15.5px;
+    color: #0f172a;
+  }
+  textarea#reviewSourceInput {
+    width: 100%;
+    height: 110px;
+    padding: 9px 10px;
+    font-size: 14px;
+    line-height: 1.5;
+    border: 1px solid #94a3b8;
+    border-radius: 6px;
+    font-family: inherit;
+    resize: vertical;
+  }
+  .review-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-top: 8px;
+    margin-bottom: 10px;
+  }
+  .review-count {
+    font-size: 12.5px;
+    color: #475569;
+    font-weight: 600;
+    margin-left: auto;
+  }
+  .review-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    max-height: 440px;
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+  .review-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 7px 10px;
+  }
+  .review-row.is-wrong {
+    background: #fef2f2;
+    border-color: #f87171;
+  }
+  .wrong-check-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #991b1b;
+    cursor: pointer;
+    user-select: none;
+  }
+  .wrong-check-wrap input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+  }
+  .review-mal-box {
+    flex: 1;
+    min-width: 140px;
+    padding: 6px 9px;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    background: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    color: #0f172a;
+  }
+  .review-arb-input {
+    flex: 1.3;
+    min-width: 160px;
+    padding: 6px 9px;
+    border: 1px solid #94a3b8;
+    border-radius: 5px;
+    background: #fff;
+    direction: rtl;
+    font-size: 16px;
+    font-family: inherit;
   }
 
   /* A4 ചോദ്യപേപ്പർ പ്രിവ്യൂ */
@@ -453,47 +581,69 @@
 
 <div class="editor-panel no-print">
   <h2>📄 അറബി മലയാളം ചോദ്യപേപ്പർ ജനറേറ്റർ</h2>
-  <div class="hint-box">
-    <b>ചോദ്യങ്ങൾ നൽകേണ്ട ഫോർമാറ്റ്:</b><br>
-    • ഹെഡർ: <code>TITLE:</code>, <code>PLACE:</code>, <code>CLASS:</code>, <code>SUBJECT:</code>, <code>TIME:</code>, <code>MARKS:</code>, <code>YEAR:</code><br>
-    • വിഭാഗം: <code>SECTION: I. ശരിയുത്തരം തിരഞ്ഞെടുക്കുക :-</code><br>
-    • MCQ: <code>Q:</code> തുടർന്ന് <code>OPT: ഓപ്ഷൻ 1 | ഓപ്ഷൻ 2 | ഓപ്ഷൻ 3</code><br>
-    • ചേരുംപടി: <code>MATCH: ചോദ്യം | ഉത്തരം</code> &nbsp;|&nbsp; പൂരിപ്പിക്കുക: <code>FILL: വാചകം ............</code><br>
-    • ഒറ്റവാക്കിൽ ഉത്തരം: <code>SHORT: ചോദ്യം</code> &nbsp;|&nbsp; വിശദീകരിച്ച് ഉത്തരം: <code>LONG: ചോദ്യം</code>
+
+  <div class="main-tabs">
+    <button type="button" class="tab-btn active" data-tab="paperTab">📄 ചോദ്യപേപ്പർ</button>
+    <button type="button" class="tab-btn" data-tab="reviewTab">🛠️ വാക്കുകൾ തിരുത്തുക</button>
   </div>
 
-  <div class="option-row">
-    <div class="option-group">
-      <span><b>ഫോണ്ട് സൈസ്:</b></span>
-      <div class="stepper-box">
-        <button type="button" class="step-btn" id="fontMinusBtn" title="ഫോണ്ട് കുറയ്ക്കുക">-</button>
-        <span class="step-val" id="fontSizeLabel">22px</span>
-        <button type="button" class="step-btn" id="fontPlusBtn" title="ഫോണ്ട് കൂട്ടുക">+</button>
+  <!-- ടാബ് 1: ചോദ്യപേപ്പർ -->
+  <div class="tab-pane active" id="paperTab">
+    <div class="hint-box">
+      <b>ചോദ്യങ്ങൾ നൽകേണ്ട ഫോർമാറ്റ്:</b><br>
+      • ഹെഡർ: <code>TITLE:</code>, <code>PLACE:</code>, <code>CLASS:</code>, <code>SUBJECT:</code>, <code>TIME:</code>, <code>MARKS:</code>, <code>YEAR:</code><br>
+      • വിഭാഗം: <code>SECTION: I. ശരിയുത്തരം തിരഞ്ഞെടുക്കുക :-</code><br>
+      • MCQ: <code>Q:</code> തുടർന്ന് <code>OPT: ഓപ്ഷൻ 1 | ഓപ്ഷൻ 2 | ഓപ്ഷൻ 3</code><br>
+      • ചേരുംപടി: <code>MATCH: ചോദ്യം | ഉത്തരം</code> &nbsp;|&nbsp; പൂരിപ്പിക്കുക: <code>FILL: വാചകം ............</code><br>
+      • ഒറ്റവാക്കിൽ ഉത്തരം: <code>SHORT: ചോദ്യം</code> &nbsp;|&nbsp; വിശദീകരിച്ച് ഉത്തരം: <code>LONG: ചോദ്യം</code>
+    </div>
+
+    <div class="option-row">
+      <div class="option-group">
+        <span><b>ഫോണ്ട് സൈസ്:</b></span>
+        <div class="stepper-box">
+          <button type="button" class="step-btn" id="fontMinusBtn" title="ഫോണ്ട് കുറയ്ക്കുക">-</button>
+          <span class="step-val" id="fontSizeLabel">22px</span>
+          <button type="button" class="step-btn" id="fontPlusBtn" title="ഫോണ്ട് കൂട്ടുക">+</button>
+        </div>
+      </div>
+
+      <div class="option-group">
+        <label for="longLinesCount"><b>അവസാന സെക്ഷനിലെ ഉത്തരവരികൾ:</b></label>
+        <select id="longLinesCount">
+          <option value="2">2 വരി</option>
+          <option value="3" selected>3 വരി</option>
+          <option value="4">4 വരി</option>
+        </select>
       </div>
     </div>
 
-    <div class="option-group">
-      <label for="longLinesCount"><b>അവസാന സെക്ഷനിലെ ഉത്തരവരികൾ:</b></label>
-      <select id="longLinesCount">
-        <option value="2">2 വരി</option>
-        <option value="3" selected>3 വരി</option>
-        <option value="4">4 വരി</option>
-      </select>
+    <textarea id="rawInput"></textarea>
+
+    <div class="btn-bar">
+      <button class="btn btn-primary" id="generateBtn">🔄 ചോദ്യപേപ്പർ തയ്യാറാക്കുക</button>
+      <button class="btn btn-dark" onclick="window.print()">🖨️ പ്രിന്റ് / PDF സേവ് ചെയ്യുക</button>
+      <button class="btn btn-gray" id="syncBtn">☁️ ഷീറ്റിൽ നിന്ന് പുതിയ വാക്കുകൾ എടുക്കുക</button>
+    </div>
+
+    <div class="dict-bar">
+      <input type="text" id="fixMal" placeholder="മലയാളം വാക്ക്">
+      <input type="text" id="fixArb" class="arb-in" placeholder="ശരിയായ അറബി മലയാളം">
+      <button class="btn btn-green" id="saveWordBtn">⚡ ഷീറ്റിലേക്ക് അപ്ഡേറ്റ്</button>
     </div>
   </div>
 
-  <textarea id="rawInput"></textarea>
-
-  <div class="btn-bar">
-    <button class="btn btn-primary" id="generateBtn">🔄 ചോദ്യപേപ്പർ തയ്യാറാക്കുക</button>
-    <button class="btn btn-dark" onclick="window.print()">🖨️ പ്രിന്റ് / PDF സേവ് ചെയ്യുക</button>
-    <button class="btn btn-gray" id="syncBtn">☁️ ഷീറ്റിൽ നിന്ന് പുതിയ വാക്കുകൾ എടുക്കുക</button>
-  </div>
-
-  <div class="dict-bar">
-    <input type="text" id="fixMal" placeholder="മലയാളം വാക്ക്">
-    <input type="text" id="fixArb" class="arb-in" placeholder="ശരിയായ അറബി മലയാളം">
-    <button class="btn btn-green" id="saveWordBtn">⚡ ഷീറ്റിലേക്ക് അപ്ഡേറ്റ്</button>
+  <!-- ടാബ് 2: വാക്കുകൾ തിരുത്തുക -->
+  <div class="tab-pane review-panel" id="reviewTab">
+    <h3>🛠️ വാക്കുകൾ പരിശോധിച്ച് തിരുത്താനുള്ള പാനൽ</h3>
+    <textarea id="reviewSourceInput" placeholder="ഇവിടെ ഒരു മലയാളം ടെക്സ്റ്റ് പേസ്റ്റ് ചെയ്യുക... (വാക്കുകൾ താഴെ ഓരോന്നായി വരും)"></textarea>
+    <div class="review-toolbar">
+      <button type="button" class="btn btn-primary btn-sm" id="extractWordsBtn">🔍 വാക്കുകൾ പിരിച്ചെടുക്കുക</button>
+      <button type="button" class="btn btn-amber btn-sm" id="keepWrongBtn">🧹 ശരിയുള്ളവ ക്ലിയർ (തെറ്റുള്ളവ മാത്രം നിർത്തുക)</button>
+      <button type="button" class="btn btn-gray btn-sm" id="clearReviewBtn">🗑️ ക്ലിയർ</button>
+      <span class="review-count" id="reviewCountLabel">0 വാക്കുകൾ</span>
+    </div>
+    <div class="review-list" id="reviewWordsList"></div>
   </div>
 </div>
 
@@ -657,6 +807,10 @@ function escapeHtml(s) {
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;");
+}
+
+function escapeAttr(s) {
+  return escapeHtml(s).replace(/"/g, "&quot;");
 }
 
 function getAlphaLabel(idx) {
@@ -1060,34 +1214,129 @@ async function loadWords(showMsg = false) {
   }
 }
 
-async function saveSingleWord() {
-  const mal = cleanKey($("fixMal").value);
-  const arb = $("fixArb").value.trim();
-  if (!mal || !arb) {
+async function uploadWordToSheet(mal, arb, btnEl = null) {
+  const ck = cleanKey(mal);
+  const val = String(arb || "").trim();
+  if (!ck || !val) {
     toast("മലയാളവും ശരിയായ അറബി മലയാളവും നൽകുക!");
-    return;
+    return false;
   }
-  words[mal] = arb;
+  words[ck] = val;
   try { localStorage.setItem(CACHE_KEY, JSON.stringify({ words, letters })); } catch (e) {}
   generatePaper();
 
-  const btn = $("saveWordBtn");
-  btn.disabled = true;
+  if (btnEl) btnEl.disabled = true;
   try {
     await fetch(SCRIPT_URL, {
       method: "POST",
       mode: "no-cors",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ kind: "വാക്ക്", items: [{ mal, arb }] })
+      body: JSON.stringify({ kind: "വാക്ക്", items: [{ mal: ck, arb: val }] })
     });
-    $("fixMal").value = "";
-    $("fixArb").value = "";
-    toast("⚡ വാക്ക് ഷീറ്റിലേക്ക് സേവ് ചെയ്തു!");
+    toast(`⚡ "${ck}" ഷീറ്റിലേക്ക് അപ്‌ലോഡ് ചെയ്തു!`);
+    return true;
   } catch (e) {
     toast("⚠️ ഷീറ്റിലേക്ക് അയക്കാനായില്ല.");
+    return false;
   } finally {
-    btn.disabled = false;
+    if (btnEl) btnEl.disabled = false;
   }
+}
+
+async function saveSingleWord() {
+  const mal = cleanKey($("fixMal").value);
+  const arb = $("fixArb").value.trim();
+  const ok = await uploadWordToSheet(mal, arb, $("saveWordBtn"));
+  if (ok) {
+    $("fixMal").value = "";
+    $("fixArb").value = "";
+  }
+}
+
+/* ടാബ് സ്വിച്ചിംഗ് */
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const targetId = btn.dataset.tab;
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b === btn));
+    document.querySelectorAll(".tab-pane").forEach(p => p.classList.toggle("active", p.id === targetId));
+  });
+});
+
+/* വേർഡ്-ബൈ-വേർഡ് തിരുത്തൽ ടാബ് ലോജിക് */
+let reviewRows = [];
+
+function updateReviewCount() {
+  if ($("reviewCountLabel")) {
+    $("reviewCountLabel").textContent = `${reviewRows.length} വാക്കുകൾ`;
+  }
+}
+
+function renderReviewRows() {
+  const listEl = $("reviewWordsList");
+  if (!listEl) return;
+  updateReviewCount();
+
+  if (!reviewRows.length) {
+    listEl.innerHTML = `<div style="font-size:13px;color:#64748b;padding:6px 2px;">പരിശോധിക്കാൻ വാക്കുകൾ ഇല്ല. മുകളിലെ ബോക്സിൽ ടെക്സ്റ്റ് നൽകി "വാക്കുകൾ പിരിച്ചെടുക്കുക" അമർത്തുക.</div>`;
+    return;
+  }
+
+  listEl.innerHTML = reviewRows.map(row => `
+    <div class="review-row${row.wrong ? " is-wrong" : ""}" data-id="${row.id}">
+      <label class="wrong-check-wrap">
+        <input type="checkbox" class="row-wrong-chk" ${row.wrong ? "checked" : ""}>
+        <span>തെറ്റ്</span>
+      </label>
+      <div class="review-mal-box">${escapeHtml(row.mal)}</div>
+      <input type="text" class="review-arb-input" value="${escapeAttr(row.arb)}" placeholder="അറബി മലയാളം">
+      <button type="button" class="btn btn-green btn-sm row-ok-btn">⚡ അപ്‌ലോഡ്</button>
+    </div>
+  `).join("");
+}
+
+function extractWordsForReview() {
+  const txt = ($("reviewSourceInput")?.value || "").normalize("NFC");
+  const matches = txt.match(/[\u0D00-\u0D7F]+/g) || [];
+  const seen = new Set();
+  const rows = [];
+
+  for (const rawTok of matches) {
+    const ck = cleanKey(rawTok);
+    if (!ck || seen.has(ck)) continue;
+    seen.add(ck);
+    rows.push({
+      id: "rw_" + rows.length + "_" + Date.now(),
+      mal: ck,
+      arb: toArabiMalayalam(ck),
+      wrong: false
+    });
+  }
+
+  reviewRows = rows;
+  renderReviewRows();
+  if (rows.length) {
+    toast(`🔍 ${rows.length} വാക്കുകൾ ലിസ്റ്റിൽ വന്നു!`);
+  } else {
+    toast("മലയാളം വാക്കുകൾ കണ്ടെത്താനായില്ല.");
+  }
+}
+
+/* ശരിയുള്ളവ ഷീറ്റിലേക്ക് അയക്കാതെ ലിസ്റ്റിൽ നിന്ന് ക്ലിയർ മാത്രം ചെയ്യുന്നു */
+function clearCorrectKeepWrong() {
+  const wrongOnly = reviewRows.filter(r => r.wrong);
+  reviewRows = wrongOnly;
+  renderReviewRows();
+  if (wrongOnly.length) {
+    toast(`🧹 ശരിയുള്ളവ ക്ലിയർ ചെയ്തു, തെറ്റുള്ള ${wrongOnly.length} വാക്കുകൾ ബാക്കിയുണ്ട്!`);
+  } else {
+    toast("🧹 തെറ്റായി മാർക്ക് ചെയ്തതൊന്നുമില്ല — ലിസ്റ്റ് ക്ലിയർ ചെയ്തു.");
+  }
+}
+
+function clearReviewPanel() {
+  reviewRows = [];
+  if ($("reviewSourceInput")) $("reviewSourceInput").value = "";
+  renderReviewRows();
 }
 
 $("rawInput").value = `TITLE: نموذج الإمتحان السنوي العمومي - هيئة التعليم الإسلامي
@@ -1127,7 +1376,57 @@ $("longLinesCount").addEventListener("change", generatePaper);
 $("syncBtn").addEventListener("click", () => loadWords(true));
 $("saveWordBtn").addEventListener("click", saveSingleWord);
 
+$("extractWordsBtn").addEventListener("click", extractWordsForReview);
+$("keepWrongBtn").addEventListener("click", clearCorrectKeepWrong);
+$("clearReviewBtn").addEventListener("click", clearReviewPanel);
+
+$("reviewSourceInput").addEventListener("input", () => {
+  if (!$("reviewSourceInput").value.trim()) {
+    reviewRows = [];
+    renderReviewRows();
+  }
+});
+
+$("reviewWordsList").addEventListener("change", e => {
+  const chk = e.target.closest(".row-wrong-chk");
+  if (!chk) return;
+  const rowEl = chk.closest(".review-row");
+  const id = rowEl?.dataset?.id;
+  const item = reviewRows.find(r => r.id === id);
+  if (item) {
+    item.wrong = chk.checked;
+    rowEl.classList.toggle("is-wrong", chk.checked);
+  }
+});
+
+$("reviewWordsList").addEventListener("input", e => {
+  const inp = e.target.closest(".review-arb-input");
+  if (!inp) return;
+  const rowEl = inp.closest(".review-row");
+  const id = rowEl?.dataset?.id;
+  const item = reviewRows.find(r => r.id === id);
+  if (item) item.arb = inp.value;
+});
+
+$("reviewWordsList").addEventListener("click", async e => {
+  const okBtn = e.target.closest(".row-ok-btn");
+  if (!okBtn) return;
+  const rowEl = okBtn.closest(".review-row");
+  const id = rowEl?.dataset?.id;
+  const item = reviewRows.find(r => r.id === id);
+  if (!item) return;
+
+  const inp = rowEl.querySelector(".review-arb-input");
+  const currentArb = inp ? inp.value.trim() : item.arb.trim();
+  const uploaded = await uploadWordToSheet(item.mal, currentArb, okBtn);
+  if (uploaded) {
+    reviewRows = reviewRows.filter(r => r.id !== id);
+    renderReviewRows();
+  }
+});
+
 applyData(safeLoad(CACHE_KEY));
+renderReviewRows();
 generatePaper();
 loadWords(false);
 </script>

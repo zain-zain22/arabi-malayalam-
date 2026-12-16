@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>അറബി മലയാളം ചോദ്യപേപ്പർ ജനറേറ്റർ</title>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <style>
   * { box-sizing: border-box; }
   body {
@@ -595,11 +596,11 @@
     line-height: 0;
     flex-shrink: 0;
   }
-  .qp-hadiya-qr-wrap canvas,
   .qp-hadiya-qr-wrap img {
     display: block;
-    width: 78px;
-    height: 78px;
+    width: 86px;
+    height: 86px;
+    image-rendering: pixelated;
   }
   .qp-hadiya-text {
     direction: rtl;
@@ -753,7 +754,7 @@
     </div>
 
     <div class="qr-bar">
-      <input type="text" id="hadiyaLinkInput" placeholder="ഹദിയ ക്യുആർ ലിങ്ക് അല്ലെങ്കിൽ UPI ഇവിടെ നൽകുക (ഉദാ: upi://pay?pa=... അല്ലെങ്കിൽ https://...)">
+      <input type="text" id="hadiyaLinkInput" placeholder="UPI ID (ഉദാ: name@bank) അല്ലെങ്കിൽ upi://pay?pa=... / https://... നൽകുക">
       <button type="button" class="btn btn-primary btn-sm" id="genQrBtn">🔳 QR ജനറേറ്റ് ചെയ്യുക</button>
     </div>
 
@@ -1009,91 +1010,53 @@ function applyCreatorVisibility() {
   document.body.classList.toggle("show-print-creator", show);
 }
 
-/* ലളിതമായ ഓഫ്‌ലൈൻ QR Matrix ജനറേറ്റർ (Canvas-ൽ വരയ്ക്കാൻ) */
-function drawSimpleQrCanvas(canvas, text) {
-  if (!canvas) return;
-  const ctx = canvas.getContext("2d");
-  const size = 180;
-  canvas.width = size;
-  canvas.height = size;
-  ctx.fillStyle = "#ffffff";
-  ctx.fillRect(0, 0, size, size);
+/* ഗൂഗിൾ Pay / UPI ലിങ്കുകൾ ശരിയായ URI ആയി തയ്യാറാക്കാൻ */
+function normalizeQrPayload(raw) {
+  const s = String(raw || "").trim();
+  if (!s) return "";
+  if (/^(upi:\/\/|https?:\/\/)/i.test(s)) return s;
+  if (/^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+$/.test(s)) {
+    return `upi://pay?pa=${encodeURIComponent(s)}&cu=INR`;
+  }
+  return s;
+}
 
-  const payload = String(text || "").trim();
-  if (!payload) return;
+/* യഥാർത്ഥ ISO QR Code (qrcode-generator) ഉപയോഗിച്ച് Img സൃഷ്ടിക്കുന്നു */
+function renderRealQrInto(containerEl, payload) {
+  if (!containerEl) return false;
+  containerEl.innerHTML = "";
+  const cleanPayload = normalizeQrPayload(payload);
+  if (!cleanPayload) return false;
 
-  const N = 21;
-  const cell = Math.floor(size / (N + 4));
-  const offset = Math.floor((size - cell * N) / 2);
-  const grid = Array.from({ length: N }, () => Array(N).fill(false));
-  const locked = Array.from({ length: N }, () => Array(N).fill(false));
-
-  function putFinder(r0, c0) {
-    for (let r = -1; r <= 7; r++) {
-      for (let c = -1; c <= 7; c++) {
-        const rr = r0 + r, cc = c0 + c;
-        if (rr < 0 || rr >= N || cc < 0 || cc >= N) continue;
-        const onBorder = (r === 0 || r === 6 || c === 0 || c === 6) && r >= 0 && r <= 6 && c >= 0 && c <= 6;
-        const onCore = r >= 2 && r <= 4 && c >= 2 && c <= 4;
-        grid[rr][cc] = onBorder || onCore;
-        locked[rr][cc] = true;
-      }
+  if (typeof window.qrcode === "function") {
+    try {
+      const qr = window.qrcode(0, "M");
+      qr.addData(cleanPayload);
+      qr.make();
+      const img = document.createElement("img");
+      img.alt = "QR Code";
+      img.src = qr.createDataURL(4, 4);
+      containerEl.appendChild(img);
+      return true;
+    } catch (e) {
+      return false;
     }
   }
-
-  putFinder(0, 0);
-  putFinder(0, N - 7);
-  putFinder(N - 7, 0);
-
-  for (let i = 8; i < N - 8; i++) {
-    const v = i % 2 === 0;
-    if (!locked[6][i]) { grid[6][i] = v; locked[6][i] = true; }
-    if (!locked[i][6]) { grid[i][6] = v; locked[i][6] = true; }
-  }
-
-  let hash = 2166136261 >>> 0;
-  const bytes = [];
-  for (let i = 0; i < payload.length; i++) {
-    const code = payload.charCodeAt(i);
-    bytes.push(code & 0xff, (code >>> 8) & 0xff);
-    hash ^= code;
-    hash = Math.imul(hash, 16777619) >>> 0;
-  }
-
-  let bitIdx = 0;
-  for (let r = 0; r < N; r++) {
-    for (let c = 0; c < N; c++) {
-      if (locked[r][c]) continue;
-      const b = bytes[Math.floor(bitIdx / 8) % bytes.length] || 0;
-      const bit = ((b >>> (bitIdx % 8)) & 1) === 1;
-      const mix = ((r * 3 + c * 5 + ((hash >>> (bitIdx % 24)) & 7)) % 2) === 0;
-      grid[r][c] = bit ^ mix;
-      bitIdx++;
-    }
-  }
-
-  ctx.fillStyle = "#000000";
-  for (let r = 0; r < N; r++) {
-    for (let c = 0; c < N; c++) {
-      if (grid[r][c]) {
-        ctx.fillRect(offset + c * cell, offset + r * cell, cell, cell);
-      }
-    }
-  }
+  return false;
 }
 
 function renderHadiyaQr() {
-  const linkVal = ($("hadiyaLinkInput")?.value || "").trim();
-  try { localStorage.setItem(HADIYA_LINK_KEY, linkVal); } catch (e) {}
-  const canvas = $("hadiyaQrCanvas");
+  const rawVal = ($("hadiyaLinkInput")?.value || "").trim();
+  try { localStorage.setItem(HADIYA_LINK_KEY, rawVal); } catch (e) {}
   const wrap = $("hadiyaQrBoxWrap");
-  if (!canvas || !wrap) return;
-  if (linkVal) {
-    wrap.style.display = "inline-block";
-    drawSimpleQrCanvas(canvas, linkVal);
-  } else {
+  if (!wrap) return;
+  if (!rawVal) {
     wrap.style.display = "none";
+    wrap.innerHTML = "";
+    return;
   }
+  const ok = renderRealQrInto(wrap, rawVal);
+  wrap.style.display = ok ? "inline-block" : "none";
 }
 
 function getAlphaLabel(idx) {
@@ -1237,7 +1200,6 @@ function generatePaper() {
     const line = rawLine.replace(/[\u200B-\u200D\uFEFF]/g, "").trim();
     if (!line) continue;
 
-    /* ഹെഡർ ഫീൽഡുകൾ കൃത്യമായി ഹെഡറിലേക്ക് മാത്രം (ഒരിക്കലും ചോദ്യമാകില്ല) */
     const metaMatch = line.match(/^(TITLE|PLACE|CLASS|SUBJECT|TIME|MARKS|YEAR)\s*:\s*(.*)$/i);
     if (metaMatch) {
       const key = metaMatch[1].toUpperCase();
@@ -1469,9 +1431,7 @@ function generatePaper() {
 
   const hadiyaHtml = `
     <div class="qp-hadiya-box">
-      <div class="qp-hadiya-qr-wrap" id="hadiyaQrBoxWrap" style="display:none;">
-        <canvas id="hadiyaQrCanvas" width="180" height="180"></canvas>
-      </div>
+      <div class="qp-hadiya-qr-wrap" id="hadiyaQrBoxWrap" style="display:none;"></div>
       <div class="qp-hadiya-text">${escapeHtml(HADIYA_NOTE)}</div>
     </div>
   `;
@@ -1548,7 +1508,6 @@ async function saveSingleWord() {
   }
 }
 
-/* കൺവെർട്ടർ ടാബ് ഫങ്ഷനുകൾ */
 async function copyConverterText() {
   const out = $("arabicOutput");
   if (!out || !out.value) { toast("ഒന്നുമില്ല!"); return; }
@@ -1620,7 +1579,6 @@ async function updateSheetFromConverterBoxes() {
   }
 }
 
-/* ടാബ് സ്വിച്ചിംഗ് (ചോദ്യപേപ്പർ ടാബിൽ മാത്രം ചോദ്യപേപ്പർ പ്രിവ്യൂ) */
 document.querySelectorAll(".tab-btn").forEach(btn => {
   btn.addEventListener("click", () => {
     const targetId = btn.dataset.tab;
@@ -1630,7 +1588,6 @@ document.querySelectorAll(".tab-btn").forEach(btn => {
   });
 });
 
-/* വേർഡ്-ബൈ-വേർഡ് തിരുത്തൽ ടാബ് ലോജിക് */
 let reviewRows = [];
 
 function updateReviewCount() {
@@ -1762,11 +1719,16 @@ $("saveWordBtn").addEventListener("click", saveSingleWord);
 
 $("genQrBtn").addEventListener("click", () => {
   renderHadiyaQr();
-  if ($("hadiyaLinkInput").value.trim()) {
-    toast("🔳 ക്യുആർ കോഡ് തയ്യാറായി (പ്രിന്റിലും വരും)!");
-  } else {
-    toast("ഒരു ലിങ്ക് അല്ലെങ്കിൽ UPI നൽകുക.");
+  const val = $("hadiyaLinkInput").value.trim();
+  if (!val) {
+    toast("ഒരു UPI ID അല്ലെങ്കിൽ ലിങ്ക് നൽകുക.");
+    return;
   }
+  if (typeof window.qrcode !== "function") {
+    toast("⚠️ QR ലൈബ്രറി ലോഡ് ആകാൻ ഇന്റർനെറ്റ് കണക്ഷൻ ആവശ്യമാണ്.");
+    return;
+  }
+  toast("🔳 സ്കാൻ ചെയ്യാവുന്ന ക്യുആർ കോഡ് തയ്യാറായി!");
 });
 $("hadiyaLinkInput").addEventListener("input", renderHadiyaQr);
 

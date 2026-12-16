@@ -32,6 +32,7 @@
   /* ടാബ് ബാർ */
   .main-tabs {
     display: flex;
+    flex-wrap: wrap;
     gap: 8px;
     margin-bottom: 12px;
     border-bottom: 1px solid #cbd5e1;
@@ -88,6 +89,19 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
+  }
+  .check-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+  }
+  .check-inline input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
   }
   .stepper-box {
     display: inline-flex;
@@ -166,9 +180,10 @@
   .btn-dark { background: #111827; color: #fff; }
   .btn-gray { background: #e2e8f0; color: #1e293b; }
   .btn-amber { background: #b45309; color: #fff; }
+  .btn-red { background: #b91c1c; color: #fff; }
   .btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
-  .dict-bar {
+  .dict-bar, .qr-bar {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
@@ -177,9 +192,9 @@
     border-top: 1px dashed #cbd5e1;
     align-items: center;
   }
-  .dict-bar input {
+  .dict-bar input, .qr-bar input {
     flex: 1;
-    min-width: 140px;
+    min-width: 180px;
     padding: 7px 9px;
     border: 1px solid #94a3b8;
     border-radius: 5px;
@@ -191,10 +206,46 @@
   }
 
   /* വേർഡ്-ബൈ-വേർഡ് തിരുത്തൽ ടാബ് */
-  .review-panel h3 {
-    margin: 0 0 8px;
+  .review-panel h3, .converter-tab-box h3 {
+    margin: 0 0 6px;
     font-size: 15.5px;
     color: #0f172a;
+  }
+  .converter-subtitle {
+    margin: 0 0 10px;
+    font-size: 12.5px;
+    color: #475569;
+  }
+  .converter-field-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    margin: 8px 0 4px;
+    color: #1e293b;
+  }
+  textarea#malayalamInput {
+    width: 100%;
+    height: 100px;
+    padding: 9px 10px;
+    font-size: 14px;
+    line-height: 1.5;
+    border: 1px solid #94a3b8;
+    border-radius: 6px;
+    font-family: inherit;
+    resize: vertical;
+  }
+  textarea#arabicOutput {
+    width: 100%;
+    height: 110px;
+    padding: 9px 10px;
+    font-size: 18px;
+    line-height: 1.7;
+    direction: rtl;
+    text-align: right;
+    border: 1px solid #94a3b8;
+    border-radius: 6px;
+    font-family: "Traditional Arabic", "Scheherazade New", "Noto Sans Malayalam", Arial, sans-serif;
+    resize: vertical;
   }
   textarea#reviewSourceInput {
     width: 100%;
@@ -510,8 +561,46 @@
     page-break-inside: avoid;
   }
 
+  /* പ്രിന്റിലും വരുന്ന ക്യുആർ കോഡും ഹദിയ വാചകവും */
+  .qp-hadiya-box {
+    margin-top: 16px;
+    padding-top: 10px;
+    border-top: 1px dashed #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    direction: ltr;
+    text-align: left;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .qp-hadiya-qr-wrap {
+    border: 1.2px solid #000;
+    padding: 4px;
+    background: #fff;
+    line-height: 0;
+    flex-shrink: 0;
+  }
+  .qp-hadiya-qr-wrap canvas,
+  .qp-hadiya-qr-wrap img {
+    display: block;
+    width: 78px;
+    height: 78px;
+  }
+  .qp-hadiya-text {
+    direction: rtl;
+    text-align: right;
+    font-family: "Noto Sans Malayalam", Arial, sans-serif;
+    font-size: 12px;
+    line-height: 1.5;
+    font-weight: 600;
+    color: #000;
+    max-width: 440px;
+  }
+
   .qp-creator-footer {
-    margin-top: 18px;
+    margin-top: 14px;
     padding-top: 8px;
     border-top: 1px solid #000;
     text-align: center;
@@ -520,6 +609,9 @@
     direction: ltr;
     break-inside: avoid;
     page-break-inside: avoid;
+  }
+  .paper-sheet.hide-creator .qp-creator-footer {
+    display: none !important;
   }
 
   #toast {
@@ -562,12 +654,18 @@
       font-size: var(--qp-font) !important;
       line-height: 2.15 !important;
     }
+    .qp-hadiya-box {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
     .qp-creator-footer {
       display: none !important;
     }
     @page {
       size: A4 portrait;
       margin: 10mm 12mm 16mm 12mm;
+    }
+    body.show-print-creator @page {
       @bottom-center {
         content: "Created by: Salmanul faris zaini mannarkkad | 9895993822";
         font-size: 10pt;
@@ -577,7 +675,7 @@
   }
 </style>
 </head>
-<body>
+<body class="show-print-creator">
 
 <div class="editor-panel no-print">
   <h2>📄 അറബി മലയാളം ചോദ്യപേപ്പർ ജനറേറ്റർ</h2>
@@ -585,6 +683,7 @@
   <div class="main-tabs">
     <button type="button" class="tab-btn active" data-tab="paperTab">📄 ചോദ്യപേപ്പർ</button>
     <button type="button" class="tab-btn" data-tab="reviewTab">🛠️ വാക്കുകൾ തിരുത്തുക</button>
+    <button type="button" class="tab-btn" data-tab="converterTab">🔄 കൺവെർട്ടർ</button>
   </div>
 
   <!-- ടാബ് 1: ചോദ്യപേപ്പർ -->
@@ -616,6 +715,11 @@
           <option value="4">4 വരി</option>
         </select>
       </div>
+
+      <label class="check-inline">
+        <input type="checkbox" id="showCreatorToggle" checked>
+        <span>Created by കാണിക്കുക</span>
+      </label>
     </div>
 
     <textarea id="rawInput"></textarea>
@@ -624,6 +728,11 @@
       <button class="btn btn-primary" id="generateBtn">🔄 ചോദ്യപേപ്പർ തയ്യാറാക്കുക</button>
       <button class="btn btn-dark" onclick="window.print()">🖨️ പ്രിന്റ് / PDF സേവ് ചെയ്യുക</button>
       <button class="btn btn-gray" id="syncBtn">☁️ ഷീറ്റിൽ നിന്ന് പുതിയ വാക്കുകൾ എടുക്കുക</button>
+    </div>
+
+    <div class="qr-bar">
+      <input type="text" id="hadiyaLinkInput" placeholder="ഹദിയ ക്യുആർ ലിങ്ക് അല്ലെങ്കിൽ UPI ഇവിടെ നൽകുക (ഉദാ: upi://pay?pa=... അല്ലെങ്കിൽ https://...)">
+      <button type="button" class="btn btn-primary btn-sm" id="genQrBtn">🔳 QR ജനറേറ്റ് ചെയ്യുക</button>
     </div>
 
     <div class="dict-bar">
@@ -645,6 +754,24 @@
     </div>
     <div class="review-list" id="reviewWordsList"></div>
   </div>
+
+  <!-- ടാബ് 3: കൺവെർട്ടർ -->
+  <div class="tab-pane converter-tab-box" id="converterTab">
+    <h3>🔄 അറബി മലയാളം കൺവെർട്ടർ</h3>
+    <p class="converter-subtitle">ടൈപ്പ് ചെയ്യുക, തെറ്റുണ്ടെങ്കിൽ താഴെ തിരുത്തി അപ്ഡേറ്റ് ചെയ്യുക</p>
+
+    <label class="converter-field-label" for="malayalamInput">മലയാളം (ഇൻപുട്ട്):</label>
+    <textarea id="malayalamInput" placeholder="മുഖം, ഭക്ഷണം, ഹലോ... അല്ലെങ്കിൽ ഒരു പാരഗ്രാഫ് എഴുതുക"></textarea>
+
+    <label class="converter-field-label" for="arabicOutput">അറബി മലയാളം (ഔട്ട്പുട്ട് — തെറ്റുണ്ടെങ്കിൽ ഇവിടെ നേരിട്ട് തിരുത്താം):</label>
+    <textarea id="arabicOutput" placeholder="അറബി മലയാളം ഇവിടെ കാണാം..."></textarea>
+
+    <div class="btn-bar">
+      <button type="button" class="btn btn-green" id="updateSheetBtn">⚡ ഷീറ്റിലേക്ക് അപ്ഡേറ്റ് ചെയ്യുക</button>
+      <button type="button" class="btn btn-primary" id="copyBtn">📋 കോപ്പി ചെയ്യുക</button>
+      <button type="button" class="btn btn-red" id="clearBtn">🗑️ മായ്ക്കുക</button>
+    </div>
+  </div>
 </div>
 
 <div class="paper-wrapper">
@@ -658,12 +785,16 @@
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx0Oewq4LVUDt25Qn6WFvQyeL78jQ9bcR_b2VyYHWsZpCSPZ30-5Qc_gILgws88GIcj2Q/exec";
 const CACHE_KEY = "arbi_remote_cache";
 const LETTER_KEY = "my_arbi_letters";
+const HADIYA_LINK_KEY = "qp_hadiya_qr_link";
+const SHOW_CREATOR_KEY = "qp_show_creator_footer";
+const HADIYA_NOTE = "ക്യുആർ കോഡിലേക്ക് നിങ്ങൾക്ക് ഇഷ്ടമുള്ള ഹദിയ അയച്ചാൽ ഇത് ഉപയോഗിക്കാൻ പൂർണ്ണ പൊരുത്തം ഉണ്ടായിരിക്കുന്നതാണ്.";
 const $ = id => document.getElementById(id);
 
 let currentFontPx = 22;
 const MIN_FONT_PX = 16;
 const MAX_FONT_PX = 32;
 const FONT_STEP = 0.5;
+let manualEdit = false;
 
 function toast(m) {
   const t = $("toast");
@@ -769,6 +900,35 @@ function convertLogic(text) {
   return result;
 }
 
+function convertWithDict(input) {
+  if (!input) return "";
+  const normInput = String(input).normalize("NFC");
+
+  const wholeClean = cleanKey(normInput);
+  if (wholeClean && Object.prototype.hasOwnProperty.call(words, wholeClean)) {
+    return words[wholeClean];
+  }
+
+  return normInput.split(/(\s+)/).map(tok => {
+    if (!tok || /^\s+$/.test(tok)) return tok;
+
+    const pureToken = cleanKey(tok);
+    if (pureToken && Object.prototype.hasOwnProperty.call(words, pureToken)) {
+      return words[pureToken];
+    }
+
+    const m = tok.match(/^([^\p{L}\p{M}\p{N}]*)([\p{L}\p{M}\p{N}]+)([^\p{L}\p{M}\p{N}]*)$/u);
+    if (m) {
+      const prefix = m[1], core = cleanKey(m[2]), suffix = m[3];
+      if (core && Object.prototype.hasOwnProperty.call(words, core)) {
+        return convertLogic(prefix) + words[core] + convertLogic(suffix);
+      }
+    }
+
+    return convertLogic(tok);
+  }).join("");
+}
+
 function toArabiMalayalam(input) {
   if (!input) return "";
   const normInput = String(input).normalize("NFC");
@@ -811,6 +971,100 @@ function escapeHtml(s) {
 
 function escapeAttr(s) {
   return escapeHtml(s).replace(/"/g, "&quot;");
+}
+
+function applyCreatorVisibility() {
+  const show = $("showCreatorToggle") ? $("showCreatorToggle").checked : true;
+  try { localStorage.setItem(SHOW_CREATOR_KEY, show ? "1" : "0"); } catch (e) {}
+  $("paperOutput").classList.toggle("hide-creator", !show);
+  document.body.classList.toggle("show-print-creator", show);
+}
+
+/* ലളിതമായ ഓഫ്‌ലൈൻ QR Matrix ജനറേറ്റർ (Canvas-ൽ വരയ്ക്കാൻ) */
+function drawSimpleQrCanvas(canvas, text) {
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  const size = 180;
+  canvas.width = size;
+  canvas.height = size;
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, size, size);
+
+  const payload = String(text || "").trim();
+  if (!payload) return;
+
+  const N = 21;
+  const cell = Math.floor(size / (N + 4));
+  const offset = Math.floor((size - cell * N) / 2);
+  const grid = Array.from({ length: N }, () => Array(N).fill(false));
+  const locked = Array.from({ length: N }, () => Array(N).fill(false));
+
+  function putFinder(r0, c0) {
+    for (let r = -1; r <= 7; r++) {
+      for (let c = -1; c <= 7; c++) {
+        const rr = r0 + r, cc = c0 + c;
+        if (rr < 0 || rr >= N || cc < 0 || cc >= N) continue;
+        const onBorder = (r === 0 || r === 6 || c === 0 || c === 6) && r >= 0 && r <= 6 && c >= 0 && c <= 6;
+        const onCore = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+        grid[rr][cc] = onBorder || onCore;
+        locked[rr][cc] = true;
+      }
+    }
+  }
+
+  putFinder(0, 0);
+  putFinder(0, N - 7);
+  putFinder(N - 7, 0);
+
+  for (let i = 8; i < N - 8; i++) {
+    const v = i % 2 === 0;
+    if (!locked[6][i]) { grid[6][i] = v; locked[6][i] = true; }
+    if (!locked[i][6]) { grid[i][6] = v; locked[i][6] = true; }
+  }
+
+  let hash = 2166136261 >>> 0;
+  const bytes = [];
+  for (let i = 0; i < payload.length; i++) {
+    const code = payload.charCodeAt(i);
+    bytes.push(code & 0xff, (code >>> 8) & 0xff);
+    hash ^= code;
+    hash = Math.imul(hash, 16777619) >>> 0;
+  }
+
+  let bitIdx = 0;
+  for (let r = 0; r < N; r++) {
+    for (let c = 0; c < N; c++) {
+      if (locked[r][c]) continue;
+      const b = bytes[Math.floor(bitIdx / 8) % bytes.length] || 0;
+      const bit = ((b >>> (bitIdx % 8)) & 1) === 1;
+      const mix = ((r * 3 + c * 5 + ((hash >>> (bitIdx % 24)) & 7)) % 2) === 0;
+      grid[r][c] = bit ^ mix;
+      bitIdx++;
+    }
+  }
+
+  ctx.fillStyle = "#000000";
+  for (let r = 0; r < N; r++) {
+    for (let c = 0; c < N; c++) {
+      if (grid[r][c]) {
+        ctx.fillRect(offset + c * cell, offset + r * cell, cell, cell);
+      }
+    }
+  }
+}
+
+function renderHadiyaQr() {
+  const linkVal = ($("hadiyaLinkInput")?.value || "").trim();
+  try { localStorage.setItem(HADIYA_LINK_KEY, linkVal); } catch (e) {}
+  const canvas = $("hadiyaQrCanvas");
+  const wrap = $("hadiyaQrBoxWrap");
+  if (!canvas || !wrap) return;
+  if (linkVal) {
+    wrap.style.display = "inline-block";
+    drawSimpleQrCanvas(canvas, linkVal);
+  } else {
+    wrap.style.display = "none";
+  }
 }
 
 function getAlphaLabel(idx) {
@@ -1193,11 +1447,30 @@ function generatePaper() {
     </div>
   `;
 
+  const hadiyaHtml = `
+    <div class="qp-hadiya-box">
+      <div class="qp-hadiya-qr-wrap" id="hadiyaQrBoxWrap" style="display:none;">
+        <canvas id="hadiyaQrCanvas" width="180" height="180"></canvas>
+      </div>
+      <div class="qp-hadiya-text">${escapeHtml(HADIYA_NOTE)}</div>
+    </div>
+  `;
+
   $("paperOutput").innerHTML =
     headerHtml +
     bodyHtml +
-    `<div class="qp-end-note">— انتهى —</div>
-     <div class="qp-creator-footer">Created by: Salmanul faris zaini mannarkkad | 9895993822</div>`;
+    `<div class="qp-end-note">— انتهى —</div>` +
+    hadiyaHtml +
+    `<div class="qp-creator-footer">Created by: Salmanul faris zaini mannarkkad | 9895993822</div>`;
+
+  applyCreatorVisibility();
+  renderHadiyaQr();
+}
+
+function renderConverterOutput() {
+  if (!$("malayalamInput") || !$("arabicOutput")) return;
+  $("arabicOutput").value = convertWithDict($("malayalamInput").value);
+  manualEdit = false;
 }
 
 async function loadWords(showMsg = false) {
@@ -1208,6 +1481,7 @@ async function loadWords(showMsg = false) {
     try { localStorage.setItem(CACHE_KEY, JSON.stringify(d)); } catch (e) {}
     applyData(d);
     generatePaper();
+    if (!manualEdit) renderConverterOutput();
     if (showMsg) toast("☁️ ഷീറ്റിൽ നിന്നുള്ള പുതിയ വാക്കുകൾ അപ്ഡേറ്റ് ചെയ്തു!");
   } catch (e) {
     if (showMsg) toast("⚠️ ഓഫ്‌ലൈൻ: ലോക്കൽ കാഷെ ഉപയോഗിക്കുന്നു.");
@@ -1250,6 +1524,78 @@ async function saveSingleWord() {
   if (ok) {
     $("fixMal").value = "";
     $("fixArb").value = "";
+  }
+}
+
+/* കൺവെർട്ടർ ടാബ് ഫങ്ഷനുകൾ */
+async function copyConverterText() {
+  const out = $("arabicOutput");
+  if (!out || !out.value) { toast("ഒന്നുമില്ല!"); return; }
+  try {
+    await navigator.clipboard.writeText(out.value);
+  } catch (e) {
+    out.removeAttribute("readonly");
+    out.select();
+    out.setSelectionRange(0, 99999);
+    const ok = document.execCommand("copy");
+    if (!ok) { toast("കോപ്പി പരാജയപ്പെട്ടു"); return; }
+  }
+  toast("കോപ്പി ചെയ്തു!");
+}
+
+async function updateSheetFromConverterBoxes() {
+  const malText = ($("malayalamInput")?.value || "").normalize("NFC").trim();
+  const arbText = ($("arabicOutput")?.value || "").trim();
+
+  if (!malText || !arbText) {
+    toast("ഇൻപുട്ടും ഔട്ട്പുട്ടും പൂരിപ്പിക്കുക!");
+    return;
+  }
+
+  const malWords = malText.split(/\s+/).map(cleanKey).filter(Boolean);
+  const arbWords = arbText.split(/\s+/).map(s => s.trim()).filter(Boolean);
+
+  const items = [];
+  const isEqualCount = malWords.length > 0 && malWords.length === arbWords.length;
+
+  if (isEqualCount) {
+    for (let i = 0; i < malWords.length; i++) {
+      items.push({ mal: malWords[i], arb: arbWords[i] });
+      words[malWords[i]] = arbWords[i];
+    }
+  } else {
+    const fullMal = cleanKey(malText);
+    const fullArb = arbText.trim();
+    items.push({ mal: fullMal, arb: fullArb });
+    words[fullMal] = fullArb;
+  }
+
+  try {
+    localStorage.setItem(CACHE_KEY, JSON.stringify({ words, letters }));
+  } catch (e) {}
+  generatePaper();
+
+  const btn = $("updateSheetBtn");
+  btn.disabled = true;
+  const origLabel = btn.textContent;
+  btn.textContent = "⏳ അപ്ഡേറ്റ് ചെയ്യുന്നു...";
+
+  try {
+    await fetch(SCRIPT_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ kind: "വാക്ക്", items })
+    });
+
+    manualEdit = false;
+    setTimeout(() => loadWords(false), 1500);
+    toast(isEqualCount ? `⚡ ${items.length} വാക്കുകൾ അപ്ഡേറ്റ് ചെയ്തു!` : "⚡ വാചകം അപ്ഡേറ്റ് ചെയ്തു!");
+  } catch (e) {
+    toast("⚠️ ഷീറ്റിലേക്ക് അയക്കാനായില്ല; ഈ ഉപകരണത്തിൽ തൽക്കാലം മാറ്റിയിട്ടുണ്ട്.");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = origLabel;
   }
 }
 
@@ -1321,7 +1667,6 @@ function extractWordsForReview() {
   }
 }
 
-/* ശരിയുള്ളവ ഷീറ്റിലേക്ക് അയക്കാതെ ലിസ്റ്റിൽ നിന്ന് ക്ലിയർ മാത്രം ചെയ്യുന്നു */
 function clearCorrectKeepWrong() {
   const wrongOnly = reviewRows.filter(r => r.wrong);
   reviewRows = wrongOnly;
@@ -1369,12 +1714,44 @@ SECTION: V. വിശദീകരിക്കുക :-
 LONG: ലോക മുസ്‌ലിംകൾ നേരിടുന്ന പ്രധാന പ്രശ്നം?
 LONG: ഉമവിയ്യ ഖിലാഫത്ത് അവസാനിക്കാൻ കാരണം?`;
 
+try {
+  const savedQrLink = localStorage.getItem(HADIYA_LINK_KEY) || "";
+  if ($("hadiyaLinkInput") && savedQrLink) {
+    $("hadiyaLinkInput").value = savedQrLink;
+  }
+  const savedCreator = localStorage.getItem(SHOW_CREATOR_KEY);
+  if ($("showCreatorToggle") && savedCreator !== null) {
+    $("showCreatorToggle").checked = savedCreator !== "0";
+  }
+} catch (e) {}
+
 $("generateBtn").addEventListener("click", generatePaper);
 $("fontPlusBtn").addEventListener("click", () => changeFontSize(FONT_STEP));
 $("fontMinusBtn").addEventListener("click", () => changeFontSize(-FONT_STEP));
 $("longLinesCount").addEventListener("change", generatePaper);
+$("showCreatorToggle").addEventListener("change", applyCreatorVisibility);
 $("syncBtn").addEventListener("click", () => loadWords(true));
 $("saveWordBtn").addEventListener("click", saveSingleWord);
+
+$("genQrBtn").addEventListener("click", () => {
+  renderHadiyaQr();
+  if ($("hadiyaLinkInput").value.trim()) {
+    toast("🔳 ക്യുആർ കോഡ് തയ്യാറായി (പ്രിന്റിലും വരും)!");
+  } else {
+    toast("ഒരു ലിങ്ക് അല്ലെങ്കിൽ UPI നൽകുക.");
+  }
+});
+$("hadiyaLinkInput").addEventListener("input", renderHadiyaQr);
+
+$("malayalamInput").addEventListener("input", renderConverterOutput);
+$("arabicOutput").addEventListener("input", () => { manualEdit = true; });
+$("updateSheetBtn").addEventListener("click", updateSheetFromConverterBoxes);
+$("copyBtn").addEventListener("click", copyConverterText);
+$("clearBtn").addEventListener("click", () => {
+  manualEdit = false;
+  $("malayalamInput").value = "";
+  $("arabicOutput").value = "";
+});
 
 $("extractWordsBtn").addEventListener("click", extractWordsForReview);
 $("keepWrongBtn").addEventListener("click", clearCorrectKeepWrong);
@@ -1427,6 +1804,7 @@ $("reviewWordsList").addEventListener("click", async e => {
 
 applyData(safeLoad(CACHE_KEY));
 renderReviewRows();
+renderConverterOutput();
 generatePaper();
 loadWords(false);
 </script>

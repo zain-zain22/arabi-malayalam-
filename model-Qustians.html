@@ -192,8 +192,12 @@
     padding-bottom: 8px;
     margin-bottom: 10px;
   }
-  .qp-place-gap {
-    margin: 0 12px;
+  .qp-place-line {
+    display: block;
+    margin-top: 4px;
+    font-size: calc(var(--qp-font) - 1px);
+    font-weight: bold;
+    text-align: center;
   }
   .qp-meta-grid {
     display: flex;
@@ -1010,7 +1014,10 @@ function generatePaper() {
 
   const headerHtml = `
     <div class="qp-header-box">
-      <div class="qp-top-title">${escapeHtml(meta.title)}${meta.place ? `<span class="qp-place-gap">${escapeHtml(meta.place)}</span>` : ""}</div>
+      <div class="qp-top-title">
+        <span>${escapeHtml(meta.title)}</span>
+        ${meta.place ? `<span class="qp-place-line">${escapeHtml(meta.place)}</span>` : ""}
+      </div>
       <div class="qp-meta-grid">
         <div class="qp-meta-col">
           <div>${escapeHtml(meta.time)}</div>

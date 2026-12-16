@@ -1123,13 +1123,15 @@ function detectSectionNo(secText, secIndex) {
   return secIndex;
 }
 
+/* ആദ്യത്തെ 3 സെക്ഷനുകൾ = 1x (base); ചുരുക്ക ഉത്തരം = 2x (short); 5-ാം / അവസാന സെക്ഷൻ = 4x (last) */
 function classifySectionRole(sec, idx, totalSecs) {
+  const t = String(sec.rawTitle || "");
+  if (sec.secNo >= 5 || /വിശദീകരിക്കുക|LONG|ESSAY/i.test(t)) return "last";
+  if (sec.secNo === 4 || /ഒറ്റവാക്കിൽ|ചുരുക്ക\s*ഉത്തരം|ചുരുങ്ങിയ\s*ഉത്തരം|ചുരുക്കി|SHORT/i.test(t)) return "short";
+  if (sec.secNo <= 3 || idx < 3) return "base";
   if (totalSecs === 1) return "base";
   if (idx === totalSecs - 1) return "last";
   if (idx === totalSecs - 2 && totalSecs >= 3) return "short";
-  const t = String(sec.rawTitle || "");
-  if (/ഒറ്റവാക്കിൽ|ചുരുങ്ങിയ\s*ഉത്തരം|ചുരുക്കി|SHORT/i.test(t) || sec.secNo === 4) return "short";
-  if (/വിശദീകരിക്കുക|LONG|ESSAY/i.test(t) || sec.secNo >= 5) return "last";
   return "base";
 }
 
@@ -1147,7 +1149,7 @@ function fmtNum(n) {
   return Number.isInteger(n) ? String(n) : String(Math.round(n * 10) / 10);
 }
 
-/* MCQ, FILL, MATCH എന്നിവയ്ക്ക് ഒരേ മാർക്ക്; അവസാന സെക്ഷന്റെ പകുതി മാർക്ക് തൊട്ടുമുമ്പുള്ള SHORT സെക്ഷന് */
+/* ആദ്യ 3 സെക്ഷൻ = x; SHORT സെക്ഷൻ = 2x; 5-ാം / അവസാന സെക്ഷൻ = 4x (ചോദ്യങ്ങളുടെ എണ്ണം qCount ഒരിക്കലും മാറില്ല) */
 function computeExactMarks(sections, maxTotal = 100) {
   const validSecs = sections.filter(s => s.qCount > 0);
   if (!validSecs.length) return [];
@@ -1162,76 +1164,34 @@ function computeExactMarks(sections, maxTotal = 100) {
     else baseQ += s.qCount;
   });
 
-  const baseCandidates = [0.5, 1, 1.5, 2, 2.5, 3, 4, 5];
-  const lastCandidates = [2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 15, 16, 18, 20, 24, 25, 30];
+  const weightUnits = baseQ * 1 + shortQ * 2 + lastQ * 4;
+  if (weightUnits <= 0) return [];
 
-  let bestBase = 1;
-  let bestLast = lastQ > 0 ? 4 : 0;
-  let bestShort = lastQ > 0 ? 2 : 0;
+  const rawUnit = maxTotal / weightUnits;
+  const candidates = [0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6, 7, 8, 10];
+  let bestX = 1;
   let bestDiff = Infinity;
 
-  const evalCombo = (bPq, lPq) => {
-    const sPq = lastQ > 0 ? lPq / 2 : 0;
-    const sum = Math.round((baseQ * bPq + shortQ * sPq + lastQ * lPq) * 10) / 10;
+  for (const x of candidates) {
+    const sum = Math.round(weightUnits * x * 10) / 10;
     const diff = Math.abs(sum - maxTotal);
-    const penalty = (lastQ > 0 && shortQ > 0 && lPq < bPq * 2) ? 0.25 : 0;
-    return { sum, diff: diff + penalty, bPq, lPq, sPq };
-  };
-
-  if (lastQ > 0) {
-    for (const lPq of lastCandidates) {
-      for (const bPq of baseCandidates) {
-        const res = evalCombo(bPq, lPq);
-        if (res.diff < bestDiff) {
-          bestDiff = res.diff;
-          bestBase = bPq;
-          bestLast = lPq;
-          bestShort = res.sPq;
-        }
-      }
-    }
-  } else {
-    for (const bPq of baseCandidates) {
-      const sum = Math.round(baseQ * bPq * 10) / 10;
-      const diff = Math.abs(sum - maxTotal);
-      if (diff < bestDiff) {
-        bestDiff = diff;
-        bestBase = bPq;
-        bestLast = 0;
-        bestShort = 0;
-      }
+    if (diff < bestDiff) {
+      bestDiff = diff;
+      bestX = x;
     }
   }
 
-  let curSum = Math.round((baseQ * bestBase + shortQ * bestShort + lastQ * bestLast) * 10) / 10;
-  let guard = 0;
-  while (Math.abs(curSum - maxTotal) >= 0.05 && guard < 100) {
-    guard++;
-    if (curSum < maxTotal) {
-      if (lastQ > 0 && curSum + lastQ * 1 <= maxTotal + 0.001) {
-        bestLast = Math.round((bestLast + 1) * 10) / 10;
-        bestShort = bestLast / 2;
-      } else if (baseQ > 0 && curSum + baseQ * 0.5 <= maxTotal + 0.001) {
-        bestBase = Math.round((bestBase + 0.5) * 10) / 10;
-      } else {
-        break;
-      }
-    } else {
-      if (lastQ > 0 && bestLast >= 2 && curSum - lastQ * 1 >= maxTotal * 0.5) {
-        bestLast = Math.round((bestLast - 1) * 10) / 10;
-        bestShort = bestLast / 2;
-      } else if (baseQ > 0 && bestBase > 0.5) {
-        bestBase = Math.round((bestBase - 0.5) * 10) / 10;
-      } else {
-        break;
-      }
-    }
-    curSum = Math.round((baseQ * bestBase + shortQ * bestShort + lastQ * bestLast) * 10) / 10;
+  if (Math.abs(weightUnits * bestX - maxTotal) > maxTotal * 0.15) {
+    bestX = Math.max(0.5, Math.round(rawUnit * 2) / 2);
   }
+
+  const basePq = bestX;
+  const shortPq = Math.round(bestX * 2 * 10) / 10;
+  const lastPq = Math.round(bestX * 4 * 10) / 10;
 
   return validSecs.map((s, idx) => {
     const role = roles[idx];
-    const pq = role === "last" ? bestLast : (role === "short" ? bestShort : bestBase);
+    const pq = role === "last" ? lastPq : (role === "short" ? shortPq : basePq);
     const tot = Math.round(pq * s.qCount * 10) / 10;
     return {
       secId: s.id,
@@ -1274,16 +1234,23 @@ function generatePaper() {
   let pendingQItem = null;
 
   for (let rawLine of lines) {
-    const line = rawLine.trim();
+    const line = rawLine.replace(/[\u200B-\u200D\uFEFF]/g, "").trim();
     if (!line) continue;
 
-    if (/^TITLE\s*:/i.test(line)) { meta.title = toArabiMalayalam(line.replace(/^TITLE\s*:/i, "").trim()); continue; }
-    if (/^PLACE\s*:/i.test(line)) { meta.place = toArabiMalayalam(line.replace(/^PLACE\s*:/i, "").trim()); continue; }
-    if (/^CLASS\s*:/i.test(line)) { meta.cls = toArabiMalayalam(line.replace(/^CLASS\s*:/i, "").trim()); continue; }
-    if (/^SUBJECT\s*:/i.test(line)) { meta.subject = toArabiMalayalam(line.replace(/^SUBJECT\s*:/i, "").trim()); continue; }
-    if (/^TIME\s*:/i.test(line)) { meta.time = toArabiMalayalam(line.replace(/^TIME\s*:/i, "").trim()); continue; }
-    if (/^MARKS\s*:/i.test(line)) { meta.marksRaw = line.replace(/^MARKS\s*:/i, "").trim(); continue; }
-    if (/^YEAR\s*:/i.test(line)) { meta.year = toArabiMalayalam(line.replace(/^YEAR\s*:/i, "").trim()); continue; }
+    /* ഹെഡർ ഫീൽഡുകൾ കൃത്യമായി ഹെഡറിലേക്ക് മാത്രം (ഒരിക്കലും ചോദ്യമാകില്ല) */
+    const metaMatch = line.match(/^(TITLE|PLACE|CLASS|SUBJECT|TIME|MARKS|YEAR)\s*:\s*(.*)$/i);
+    if (metaMatch) {
+      const key = metaMatch[1].toUpperCase();
+      const val = metaMatch[2].trim();
+      if (key === "TITLE") meta.title = toArabiMalayalam(val);
+      else if (key === "PLACE") meta.place = toArabiMalayalam(val);
+      else if (key === "CLASS") meta.cls = toArabiMalayalam(val);
+      else if (key === "SUBJECT") meta.subject = toArabiMalayalam(val);
+      else if (key === "TIME") meta.time = toArabiMalayalam(val);
+      else if (key === "MARKS") meta.marksRaw = val;
+      else if (key === "YEAR") meta.year = toArabiMalayalam(val);
+      continue;
+    }
 
     if (/^SECTION\s*:/i.test(line)) {
       secCounter++;

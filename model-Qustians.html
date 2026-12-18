@@ -341,6 +341,17 @@ function rebuild() {
   SC = Object.keys(BC).sort((a, b) => Array.from(b).length - Array.from(a).length);
 }
 
+// ഹ-ചേർന്ന അക്ഷരങ്ങൾ (دھ, تھ, بھ ...): ഹറക്കത്ത് ആദ്യ അക്ഷരത്തിന് മുകളിൽ (دَھ) വരണം
+function placeMark(arb, mark) {
+  const chars = Array.from(arb);
+  if (chars.length === 2 && (chars[1] === "ھ" || chars[1] === "ه")) {
+    // ഹറക്കത്ത് ആദ്യ അക്ഷരത്തിന് മുകളിൽ; അതിന് ശേഷം ഹ, പിന്നെ നീണ്ട സ്വരാക്ഷരം (ാ, ീ...)
+    const m = mark.match(/^([\u064B-\u065F\u0670]*)([\s\S]*)$/);
+    return chars[0] + m[1] + chars[1] + m[2];
+  }
+  return arb + mark;
+}
+
 function convertLogic(text) {
   text = String(text || "").normalize("NFC");
   let result = "", i = 0;
@@ -360,11 +371,11 @@ function convertLogic(text) {
       } else if (VS[nc]) {
         const sign = VS[nc];
         if (text[ni + 1] === "ം") {
-          result += arbiCon + sign + (isBoundary(ni + 2) ? "مْ" : "مٛ");
+          result += placeMark(arbiCon, sign) + (isBoundary(ni + 2) ? "مْ" : "مٛ");
           i = ni + 2;
-        } else { result += arbiCon + sign; i = ni + 1; }
+        } else { result += placeMark(arbiCon, sign); i = ni + 1; }
       } else {
-        result += chilluSet.has(con) ? arbiCon : arbiCon + "َ";
+        result += chilluSet.has(con) ? arbiCon : placeMark(arbiCon, "َ");
         i = ni;
       }
       found = true; break;
